@@ -394,6 +394,7 @@
   "trait.masterforge.autosmelt": "熔炼：采掘时烧炼可烧制的掉落",
   "tooltip.masterforge.repair.firewood": "装配台修理材料：烈焰木",
   "block.masterforge.tool_forge": "工具锻造台",
+  "item.masterforge.tool_forge": "工具锻造台",
   "item.masterforge.hammer": "锤",
   "tooltip.masterforge.fourth_part": "第四部件：%s",
   "item.masterforge.hammer_head_pattern": "锤头模板",

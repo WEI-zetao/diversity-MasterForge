@@ -394,6 +394,7 @@
   "trait.masterforge.autosmelt": "Autosmelt: smelts eligible mining drops",
   "tooltip.masterforge.repair.firewood": "Station repair material: Firewood",
   "block.masterforge.tool_forge": "Tool Forge",
+  "item.masterforge.tool_forge": "Tool Forge",
   "item.masterforge.hammer": "Hammer",
   "tooltip.masterforge.fourth_part": "Fourth part: %s",
   "item.masterforge.hammer_head_pattern": "Hammer Head Pattern",
