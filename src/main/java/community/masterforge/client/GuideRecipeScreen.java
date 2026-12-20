@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.context.ContextMap;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.display.FurnaceRecipeDisplay;
 import net.minecraft.world.item.crafting.display.RecipeDisplay;
@@ -52,17 +51,17 @@ public final class GuideRecipeScreen extends Screen {
         }
         var screen = new GuideRecipeScreen(book, stack);
         game.gui.setScreen(screen);
-        screen.lookup(stack.getItem());
+        screen.lookup(stack.copy());
     }
 
-    private void lookup(Item item) {
+    private void lookup(ItemStack target) {
         var server = minecraft.getSingleplayerServer();
         var matches = new ArrayList<Preview>();
         if (server == null) {
             // 联机仅使用服务器已发给玩家的配方，不读取本机数据包猜测服务器规则。
             var context = SlotDisplayContext.fromLevel(minecraft.level);
             for (var group : minecraft.player.getRecipeBook().getCollections()) {
-                for (var entry : group.getRecipes()) collect(matches, item, entry.display(), context);
+                for (var entry : group.getRecipes()) collect(matches, target, entry.display(), context);
             }
             finish(matches, "unknown");
         } else {
@@ -71,7 +70,7 @@ public final class GuideRecipeScreen extends Screen {
                 var context = SlotDisplayContext.fromLevel(server.overworld());
                 var manager = server.getRecipeManager();
                 for (var holder : manager.getRecipes()) {
-                    manager.listDisplaysForRecipe(holder.id(), entry -> collect(matches, item, entry.display(), context));
+                    manager.listDisplaysForRecipe(holder.id(), entry -> collect(matches, target, entry.display(), context));
                 }
                 minecraft.execute(() -> finish(matches, "missing"));
             });
@@ -88,7 +87,7 @@ public final class GuideRecipeScreen extends Screen {
     private record Preview(ItemStack station, List<List<ItemStack>> inputs, int columns,
                            boolean shapeless, ItemStack result) {}
 
-    private static void collect(List<Preview> matches, Item item, RecipeDisplay display, ContextMap context) {
+    private static void collect(List<Preview> matches, ItemStack target, RecipeDisplay display, ContextMap context) {
         List<SlotDisplay> inputs;
         int columns;
         switch (display) {
@@ -114,12 +113,13 @@ public final class GuideRecipeScreen extends Screen {
         // 第三方模组可以自定义槽位，单个无法解析的配方不应导致整本手册不可用。
         try {
             var result = display.result().resolveForFirstStack(context);
-            if (result.isEmpty() || !result.is(item)) return;
+            // 不同底座的锻造台共用物品 ID。只忽略产出数量，保留材料等组件的区别。
+            if (result.isEmpty() || !ItemStack.isSameItemSameComponents(result, target)) return;
             matches.add(new Preview(display.craftingStation().resolveForFirstStack(context),
                 inputs.stream().map(slot -> slot.resolveForStacks(context)).toList(), columns,
                 display instanceof ShapelessCraftingRecipeDisplay, result));
         } catch (RuntimeException error) {
-            LOGGER.debug("Could not preview recipe for {}", item, error);
+            LOGGER.debug("Could not preview recipe for {}", target.getItem(), error);
         }
     }
 

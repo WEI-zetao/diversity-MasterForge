@@ -163,6 +163,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     @Override protected void init() {
+        recipeIcons.clear();
         spread = Math.min(346, width - 12);
         left = (width - spread) / 2;
         top = (height - 172) / 2;
