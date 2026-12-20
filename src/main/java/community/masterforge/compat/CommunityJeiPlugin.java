@@ -1,6 +1,10 @@
 package community.masterforge.compat;
 
 import community.masterforge.MasterForge;
+import community.masterforge.client.GuideRecipeScreen;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.runtime.IJeiRuntime;
 import community.masterforge.smeltery.Metal;
 import community.masterforge.smeltery.MoltenFluids;
 import community.masterforge.tool.Material;
@@ -27,6 +31,16 @@ import java.util.List;
 @JeiPlugin
 public final class CommunityJeiPlugin implements IModPlugin {
     @Override public Identifier getPluginUid() { return Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "recipes"); }
+
+    @Override public void onRuntimeAvailable(IJeiRuntime runtime) {
+        // JEI 以当前界面为父界面，按 Esc 会回到原书页。先关闭书本会丢失这个关联。
+        GuideRecipeScreen.setViewer(stack -> runtime.getRecipesGui().show(
+            runtime.getJeiHelpers().getFocusFactory().createFocus(RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, stack)));
+    }
+
+    @Override public void onRuntimeUnavailable() {
+        GuideRecipeScreen.setViewer(null);
+    }
 
     @Override public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
         registration.addGuiContainerHandler(community.masterforge.client.ToolStationScreen.class,

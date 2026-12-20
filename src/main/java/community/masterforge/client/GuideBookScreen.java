@@ -45,6 +45,29 @@ public final class GuideBookScreen extends Screen {
             screen.drawStructure(graphics, area.mouseX(), area.mouseY(), area.left(), content));
     }
 
+    // 命中范围跟随实际渲染，避免窄窗口下点到未显示的图标或结构图的间隙。
+    private final java.util.List<RecipeIcon> recipeIcons = new java.util.ArrayList<>();
+
+    private record RecipeIcon(ItemStack stack, int x, int y, int height) {
+        boolean contains(double mouseX, double mouseY) {
+            return mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + height;
+        }
+    }
+
+    private void recipeIcon(GuiGraphicsExtractor g, ItemStack stack, int x, int y, int height, int mouseX, int mouseY) {
+        if (stack.isEmpty()) return;
+        var icon = new RecipeIcon(stack, x, y, height);
+        recipeIcons.add(icon);
+        boolean hovered = icon.contains(mouseX, mouseY);
+        if (hovered) {
+            g.fill(x, y, x + 16, y + height, 0x55AB8139);
+            g.setTooltipForNextFrame(java.util.List.of(stack.getHoverName().getVisualOrderText(),
+                Component.translatable("book.masterforge.recipe.open").withStyle(net.minecraft.ChatFormatting.YELLOW)
+                    .getVisualOrderText()), mouseX, mouseY);
+        }
+        g.item(stack, x, y + (height - 16) / 2);
+    }
+
     private final BookDefinition book;
     private final java.util.List<Integer> materialPages;
     private java.util.List<Integer> filteredMaterials;
@@ -200,6 +223,7 @@ public final class GuideBookScreen extends Screen {
 
     private void select(int target) {
         if(chapter == target) return;
+        recipeIcons.clear();
         chapter = target;
         indexPage = sectionForPage(chapter) / ROWS;
         sectionPage = (chapter - sectionStart()) / ROWS;
@@ -251,6 +275,7 @@ public final class GuideBookScreen extends Screen {
             }
             var layers = book.pages().get(chapter).content().layers();
             if(!layers.isEmpty()) {
+                recipeIcons.clear();
                 structureLayer = Math.clamp(structureLayer + (deltaY < 0 ? 1 : -1), 0, layers.size() - 1);
                 return true;
             }
@@ -288,6 +313,14 @@ public final class GuideBookScreen extends Screen {
                 return true;
             }
         }
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
+            for (var icon : recipeIcons) {
+                if (icon.contains(event.x(), event.y())) {
+                    GuideRecipeScreen.open(this, icon.stack());
+                    return true;
+                }
+            }
+        }
         return super.mouseClicked(event, doubleClick);
     }
 
@@ -296,6 +329,7 @@ public final class GuideBookScreen extends Screen {
         g.blit(RenderPipelines.GUI_TEXTURED, book.background(), left, top, 0F, 0F, spread, 172, 412, 200, 512, 512);
         g.blit(RenderPipelines.GUI_TEXTURED, book.background(), left + 5, top + 4, 8F, 205F,
             spread - 10, 164, 399, 187, 512, 512);
+        recipeIcons.clear();
         drawIndex(g, center, mouseX, mouseY);
         var page = book.pages().get(chapter);
         var entry = page.content();
@@ -391,10 +425,7 @@ public final class GuideBookScreen extends Screen {
             var item = BuiltInRegistries.ITEM.getValue(items.get(i));
             var stack = new ItemStack(item);
             int x = center + 10 + i * 18;
-            g.item(stack, x, top + 123);
-            if(mouseX >= x && mouseX < x + 16 && mouseY >= top + 123 && mouseY < top + 139) {
-                g.setTooltipForNextFrame(stack.getHoverName(), mouseX, mouseY);
-            }
+            recipeIcon(g, stack, x, top + 123, 16, mouseX, mouseY);
         }
     }
 
@@ -456,13 +487,12 @@ public final class GuideBookScreen extends Screen {
             for(int i=0;i<examples.length;i++) {
                 int dx=x+i*20, dy=area.top()+141;
                 if(i>0) examples[i].set(community.masterforge.MasterForge.COMPOSITION.get(),parts);
-                graphics.item(examples[i],dx,dy);
-                if(area.mouseX()>=dx && area.mouseX()<dx+16 && area.mouseY()>=dy && area.mouseY()<dy+16)
-                    graphics.setTooltipForNextFrame(examples[i].getHoverName(),area.mouseX(),area.mouseY());
+                recipeIcon(graphics, examples[i], dx, dy, 16, area.mouseX(), area.mouseY());
             }
         }
-        entry.items().stream().findFirst().ifPresent(item -> graphics.item(
-            new ItemStack(BuiltInRegistries.ITEM.getValue(item)), area.left() + area.width() - 29, area.top() + 9));
+        entry.items().stream().findFirst().ifPresent(item -> recipeIcon(graphics,
+            new ItemStack(BuiltInRegistries.ITEM.getValue(item)), area.left() + area.width() - 29, area.top() + 9,
+            16, area.mouseX(), area.mouseY()));
     }
 
     private static String format(float value) {
@@ -492,10 +522,7 @@ public final class GuideBookScreen extends Screen {
                 g.fill(x, y, x + 16, y + 14, 0xFFDFD4B7);
                 if(itemId == null) continue;
                 var stack = new ItemStack(BuiltInRegistries.ITEM.getValue(itemId));
-                g.item(stack, x, y - 1);
-                if(mouseX >= x && mouseX < x + 16 && mouseY >= y && mouseY < y + 14) {
-                    g.setTooltipForNextFrame(stack.getHoverName(), mouseX, mouseY);
-                }
+                recipeIcon(g, stack, x, y, 14, mouseX, mouseY);
             }
         }
         g.text(font, Component.translatable(layer.title()), x0, top + 136, INK, false);
