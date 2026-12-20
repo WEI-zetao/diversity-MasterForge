@@ -46,10 +46,12 @@ public final class GuideBookScreen extends Screen {
     }
 
     private final BookDefinition book;
+    private final java.nio.file.Path bookmarkFile;
     private final java.util.List<Integer> materialPages;
     private java.util.List<Integer> filteredMaterials;
     private net.minecraft.client.gui.components.EditBox materialSearch;
     private String materialQuery = "";
+    private int catalogScroll;
     private final int materialCatalogPage;
     private int chapter;
     private int indexPage;
@@ -60,15 +62,37 @@ public final class GuideBookScreen extends Screen {
     private static final int BODY_ROWS = 9;
     private int left, top, spread;
 
-    private GuideBookScreen(BookDefinition book) {
+    private GuideBookScreen(BookDefinition book, java.nio.file.Path bookmarkFile) {
         super(Component.translatable(book.title()));
         this.book = book;
+        this.bookmarkFile = bookmarkFile;
         var pages = book.pages();
         materialPages = java.util.stream.IntStream.range(0, pages.size())
             .filter(index -> pages.get(index).type().equals("material")).boxed().toList();
         filteredMaterials = materialPages;
         materialCatalogPage = java.util.stream.IntStream.range(0, pages.size())
             .filter(index -> pages.get(index).type().equals(MATERIAL_CATALOG)).findFirst().orElse(-1);
+        // 仅在打开新书时恢复一次，避免缩放窗口或从配方界面返回时覆盖当前状态。
+        var saved = GuideBookmark.read(bookmarkFile);
+        if (saved == null) return;
+        int target = saved.findPage(book);
+        if (target < 0) return;
+        chapter = target;
+        sectionContents = saved.sectionContents();
+        indexPage = Math.clamp(saved.indexPage(), 0, (book.sections().size() - 1) / ROWS);
+        sectionPage = Math.clamp(saved.sectionPage(), 0, (sectionEnd() - sectionStart() - 1) / ROWS);
+        bodyScroll = saved.bodyScroll();
+        structureLayer = Math.clamp(saved.structureLayer(), 0, Math.max(0, pages.get(chapter).content().layers().size() - 1));
+        if (materialCatalogPage >= 0) {
+            filterMaterials(saved.materialQuery());
+            catalogScroll = saved.catalogScroll();
+        }
+    }
+
+    @Override public void removed() {
+        super.removed();
+        new GuideBookmark(book.sections().get(sectionForPage(chapter)).name(), chapterId(), indexPage,
+            sectionPage, sectionContents, bodyScroll, structureLayer, materialQuery, catalogScroll).write(bookmarkFile);
     }
 
     private static BookDefinition withPackMaterials(BookDefinition book, Minecraft minecraft) {
@@ -132,7 +156,7 @@ public final class GuideBookScreen extends Screen {
         var minecraft = Minecraft.getInstance();
         try {
             var book = BookLoader.load(minecraft.getResourceManager(), bookId, minecraft.getLanguageManager().getSelected());
-            minecraft.gui.setScreen(new GuideBookScreen(withPackMaterials(book, minecraft)));
+            minecraft.gui.setScreen(new GuideBookScreen(withPackMaterials(book, minecraft), GuideBookmark.file(minecraft, bookId)));
         } catch(IOException | RuntimeException error) {
             com.mojang.logging.LogUtils.getLogger().error("Could not open workshop book {}", bookId, error);
             if(minecraft.player != null) minecraft.player.sendOverlayMessage(Component.translatable("book.masterforge.open_error"));
@@ -143,6 +167,9 @@ public final class GuideBookScreen extends Screen {
         spread = Math.min(346, width - 12);
         left = (width - spread) / 2;
         top = (height - 172) / 2;
+        // 字体、窗口宽度或可用材料可能发生变化，排版后再校正滚动范围。
+        if (bodyScroll != 0) bodyScroll = Math.clamp(bodyScroll, 0, Math.max(0, textLines().size() - BODY_ROWS));
+        catalogScroll = Math.clamp(catalogScroll, 0, maxCatalogScroll());
         addRenderableWidget(Button.builder(Component.literal("‹"), button -> browse(-1)).bounds(left + 12, top + 145, 21, 18).build());
         addRenderableWidget(Button.builder(Component.literal("›"), button -> browse(1)).bounds(left + spread - 33, top + 145, 21, 18).build());
         addRenderableWidget(Button.builder(Component.literal("≡"), button -> {
@@ -229,7 +256,7 @@ public final class GuideBookScreen extends Screen {
             var text = normalizeSearch(searchable.toString());
             return java.util.Arrays.stream(terms).allMatch(text::contains);
         }).toList();
-        bodyScroll = 0;
+        catalogScroll = 0;
     }
 
     private static String normalizeSearch(String text) {
@@ -245,8 +272,7 @@ public final class GuideBookScreen extends Screen {
         }
         if(x > center && x < left + spread && y >= top + 31 && y < top + 143 && deltaY != 0) {
             if(chapter == materialCatalogPage) {
-                int maximum = Math.max(0, Math.ceilDiv(filteredMaterials.size(), materialColumns()) - MATERIAL_ROWS);
-                bodyScroll = Math.clamp(bodyScroll + (deltaY < 0 ? 1 : -1), 0, maximum);
+                catalogScroll = Math.clamp(catalogScroll + (deltaY < 0 ? 1 : -1), 0, maxCatalogScroll());
                 return true;
             }
             var layers = book.pages().get(chapter).content().layers();
@@ -307,6 +333,7 @@ public final class GuideBookScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, partialTick);
     }
     private int materialColumns() { return Math.max(1, (spread - spread / 2 - 19) / MATERIAL_CELL); }
+    private int maxCatalogScroll() { return Math.max(0, Math.ceilDiv(filteredMaterials.size(), materialColumns()) - MATERIAL_ROWS); }
 
     private int materialAt(double x, double y) {
         double insetX = x - (left + spread / 2 + 10);
@@ -314,14 +341,14 @@ public final class GuideBookScreen extends Screen {
         int columns = materialColumns();
         if(insetX < 0 || insetX >= columns * MATERIAL_CELL || insetY < 0 || insetY >= MATERIAL_ROWS * MATERIAL_CELL) return -1;
         if(insetX % MATERIAL_CELL >= 21 || insetY % MATERIAL_CELL >= 21) return -1;
-        int row = (int)insetY / MATERIAL_CELL + bodyScroll;
+        int row = (int)insetY / MATERIAL_CELL + catalogScroll;
         int index = row * columns + (int)insetX / MATERIAL_CELL;
         return index < filteredMaterials.size() ? index : -1;
     }
 
     private void drawMaterialCatalog(GuiGraphicsExtractor g, PageArea area, BookDefinition.PageContent entry) {
         int columns = materialColumns();
-        int first = bodyScroll * columns;
+        int first = catalogScroll * columns;
         int hovered = materialAt(area.mouseX(), area.mouseY());
         for(int index = first; index < Math.min(first + columns * MATERIAL_ROWS, filteredMaterials.size()); index++) {
             var material = book.pages().get(filteredMaterials.get(index)).content();

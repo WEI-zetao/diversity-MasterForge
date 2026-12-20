@@ -25,6 +25,7 @@ public final class FoundryClientSmoke {
             ArmoryGallery.advance(game);
             return;
         }
+        GuideBookmarkCheck.run();
         for(var kind : Kind.values()) {
             if(!kind.castable()) continue;
             verify(game, kind.id() + "_cast");
