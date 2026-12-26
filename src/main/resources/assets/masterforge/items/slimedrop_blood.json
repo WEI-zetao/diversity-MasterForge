@@ -1,19 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": "gui",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/inventory/slimedrop_blood"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "masterforge:item/slimedrop_blood"
-    }
+    "type": "minecraft:model",
+    "model": "masterforge:item/slimedrop_blood"
   }
 }

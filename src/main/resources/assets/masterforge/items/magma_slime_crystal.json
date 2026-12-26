@@ -1,19 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": "gui",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/inventory/magma_slime_crystal"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "masterforge:item/magma_slime_crystal"
-    }
+    "type": "minecraft:model",
+    "model": "masterforge:item/magma_slime_crystal"
   }
 }

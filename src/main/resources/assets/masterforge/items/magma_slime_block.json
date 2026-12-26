@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/magma_slime_block"
+    "model": "masterforge:item/magma_slime_block"
   }
 }

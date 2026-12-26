@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/triangular_brownstone_bricks_slab"
+    "model": "masterforge:item/triangular_brownstone_bricks_slab"
   }
 }

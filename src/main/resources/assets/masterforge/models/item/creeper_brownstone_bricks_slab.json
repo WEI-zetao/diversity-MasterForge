@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "masterforge:item/creeper_brownstone_bricks_slab"
+  }
+}

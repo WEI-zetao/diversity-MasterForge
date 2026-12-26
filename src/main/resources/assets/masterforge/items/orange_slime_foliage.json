@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/orange_slime_foliage"
+    "model": "masterforge:item/orange_slime_foliage"
   }
 }

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/slimy_soil"
+    "model": "masterforge:item/slimy_soil"
   }
 }

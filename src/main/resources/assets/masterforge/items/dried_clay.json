@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/dried_clay"
+    "model": "masterforge:item/dried_clay"
   }
 }

@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/slime_channel_magma_down_north"
+    "model": "masterforge:item/slime_channel_magma"
   }
 }

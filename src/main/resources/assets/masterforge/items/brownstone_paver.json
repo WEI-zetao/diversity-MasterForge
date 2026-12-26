@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/brownstone_paver"
+    "model": "masterforge:item/brownstone_paver"
   }
 }

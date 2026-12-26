@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/brownstone_bricks_stairs"
+    "model": "masterforge:item/brownstone_bricks_stairs"
   }
 }

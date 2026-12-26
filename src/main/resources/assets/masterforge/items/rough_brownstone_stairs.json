@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/rough_brownstone_stairs"
+    "model": "masterforge:item/rough_brownstone_stairs"
   }
 }

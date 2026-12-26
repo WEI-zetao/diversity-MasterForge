@@ -1,16 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:item/molten_bucket",
-    "tints": [
-      {
-        "type": "minecraft:constant",
-        "value": 16777215
-      },
-      {
-        "type": "minecraft:constant",
-        "value": 11347257
-      }
-    ]
+    "model": "masterforge:item/molten_blood_bucket"
   }
 }

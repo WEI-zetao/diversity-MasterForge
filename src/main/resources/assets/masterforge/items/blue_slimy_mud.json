@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/blue_slimy_mud"
+    "model": "masterforge:item/blue_slimy_mud"
   }
 }

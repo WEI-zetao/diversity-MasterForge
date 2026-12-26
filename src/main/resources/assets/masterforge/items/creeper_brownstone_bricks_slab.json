@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "masterforge:block/creeper_brownstone_bricks_slab"
+    "model": "masterforge:item/creeper_brownstone_bricks_slab"
   }
 }

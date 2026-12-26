@@ -2,5 +2,6 @@
   "parent": "minecraft:block/cube_all",
   "textures": {
     "all": "masterforge:block/orange_slime_foliage"
-  }
+  },
+  "render_type": "minecraft:cutout"
 }

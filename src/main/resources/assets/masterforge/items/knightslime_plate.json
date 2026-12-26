@@ -1,19 +1,6 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
-      {
-        "when": "gui",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/inventory/knightslime_plate"
-        }
-      }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "masterforge:item/knightslime_plate"
-    }
+    "type": "minecraft:model",
+    "model": "masterforge:item/knightslime_plate"
   }
 }
