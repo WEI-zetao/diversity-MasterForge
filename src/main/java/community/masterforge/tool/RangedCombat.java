@@ -35,7 +35,7 @@ final class RangedCombat {
         if (attacks.isEmpty()) return;
         for(var tool : attacks) {
             var composition = tool.get(ModDataComponents.COMPOSITION.get());
-            if(composition != null && MaterialTraits.has(tool, composition, Material.SPONGE)) {
+            if(composition != null && TraitLevels.forParts(tool, composition).rank("squeaky") > 0) {
                 event.setCanceled(true);
                 return;
             }
@@ -53,19 +53,13 @@ final class RangedCombat {
         var target = event.getEntity();
         var attacks = parts(arrow);
         if (attacks.isEmpty()) return;
-        PackTrait.hit(attacks.stream().flatMap(stack -> {
-            var composition = stack.get(ModDataComponents.COMPOSITION.get());
-            return composition == null ? java.util.stream.Stream.empty()
-                : PackTrait.forTool(stack, composition, ((ModularTool) stack.getItem()).type);
-        }), owner, target);
         for(var tool : attacks) {
-            ModifierCombat.applyHitEffects(ToolModifiers.of(tool), owner, target, event.getHealthDamage());
+            ModifierCombat.applyHitEffects(TraitLevels.of(tool), owner, target, event.getHealthDamage());
         }
         if(!target.isAlive()) return;
         var ammo = arrow.getPickupItemStackOrigin();
-        var composition = ammo.get(ModDataComponents.COMPOSITION.get());
         if(ammo.getItem() instanceof ModularAmmo tool && tool.type != ToolType.SHURIKEN
-            && ProjectileMaterials.hasShaftTrait(ammo, composition, Material.ICE)) {
+            && TraitLevels.of(ammo).rank("freezing") > 0) {
             var old = target.getEffect(MobEffects.SLOWNESS);
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, old == null ? 0 : Math.min(4, old.getAmplifier() + 1)), owner);
         }

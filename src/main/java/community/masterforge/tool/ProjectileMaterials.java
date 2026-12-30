@@ -1,6 +1,5 @@
 package community.masterforge.tool;
 
-import community.masterforge.registry.ModDataComponents;
 
 public final class ProjectileMaterials {
     public record Shaft(float multiplier, int bonusRounds) {}
@@ -9,62 +8,29 @@ public final class ProjectileMaterials {
 
     private ProjectileMaterials() {}
 
-    static boolean hasShaftTrait(net.minecraft.world.item.ItemStack ammo, ToolComposition parts, Material material) {
-        if(parts == null || !(ammo.getItem() instanceof ModularAmmo tool) || tool.type == ToolType.SHURIKEN) return false;
-        if(parts.handle() == material) return true;
-        var embossment = ammo.get(ModDataComponents.EMBOSSMENT.get());
-        return embossment != null && embossment.part() == ToolPartItem.Kind.ARROW_SHAFT && embossment.material() == material;
-    }
-
     public static Limb limb(Material material) {
         var stats = material.stats();
-        var base = defaultLimb(material);
-        return new Limb(stats.drawSpeed().map(v -> 1 + v).orElse(base.drawSpeed()),
-            stats.velocity().map(v -> 1 + v).orElse(base.range()), stats.limbDamage().orElse(base.damage()));
-    }
-
-    private static Limb defaultLimb(Material material) {
-        return switch(material.builtin()) {
-            case WOOD, FIREWOOD -> new Limb(1F, 1F, 0F);
-            case CACTUS -> new Limb(1.05F, .9F, 0F);
-            case BONE -> new Limb(.95F, 1.15F, 0F);
-            case SLIME -> new Limb(.85F, 1.3F, 0F);
-            case BLUESLIME -> new Limb(1.05F, 1F, 0F);
-            case MAGMASLIME -> new Limb(1.1F, 1.05F, 1F);
-            case PIGIRON -> new Limb(.6F, 1.4F, 7F);
-            case KNIGHTSLIME -> new Limb(.4F, 2F, 2F);
-            case PAPER -> new Limb(1.5F, .4F, -2F);
-            case SPONGE -> new Limb(1.15F, .75F, 0F);
-            case IRON -> new Limb(.8F, 1.1F, 0F);
-            case COPPER -> new Limb(.6F, 1.45F, 5F);
-            case BRONZE -> new Limb(.55F, 1.5F, 6F);
-            case COBALT -> new Limb(.75F, 1.3F, 3F);
-            case MANYULLYN -> new Limb(.65F, 1.2F, 4F);
-            default -> new Limb(.2F, .4F, -1F);
-        };
+        var base = material.fromPack() ? material.base().stats() : stats;
+        return new Limb(1 + stats.drawSpeed().orElse(base.drawSpeed().orElse(0F)),
+            1 + stats.velocity().orElse(base.velocity().orElse(0F)),
+            stats.limbDamage().orElse(base.limbDamage().orElse(0F)));
     }
 
     public static Shaft shaft(Material material) {
-        return switch(material.builtin()) {
-            case BONE -> new Shaft(.9F, 5);
-            case BLAZE -> new Shaft(.8F, 3);
-            case REED -> new Shaft(1.5F, 20);
-            case ICE -> new Shaft(.95F, 0);
-            case END_ROD -> new Shaft(.7F, 1);
-            default -> new Shaft(1F, 0);
-        };
+        var stats = material.projectile();
+        return new Shaft(stats.shaftMultiplier(), stats.bonusRounds());
     }
 
     public static Fletching fletching(Material material) {
-        if(material == Material.LEAF) return new Fletching(.5F, 1.5F);
-        return material.isSlimeLeaf() ? new Fletching(.8F, 1.25F) : new Fletching(1F, 1F);
+        var stats = material.projectile();
+        return new Fletching(stats.accuracy(), stats.fletchingMultiplier());
     }
 
     public static net.minecraft.network.chat.Component stats(ToolPartItem.Kind part, Material material) {
         return switch(part) {
             case BOW_GRIP -> net.minecraft.network.chat.Component.translatable("tooltip.masterforge.grip_stats",
                 percent(material.stats().gripDurability()), material.stats().gripAccuracy(),
-                material.stats().gripDamage().orElse(material.attack));
+                material.stats().gripDamage().orElse(material.attack()));
             case BOW_LIMB -> {
                 var stats = limb(material);
                 yield net.minecraft.network.chat.Component.translatable("tooltip.masterforge.limb_stats",
@@ -91,7 +57,7 @@ public final class ProjectileMaterials {
 
     static int durability(ToolComposition composition) {
         var shaft = shaft(composition.handle());
-        int head = Math.round(composition.head().headDurability * fletching(composition.binding()).multiplier());
+        int head = Math.round(composition.head().headDurability() * fletching(composition.binding()).multiplier());
         return Math.round(head * shaft.multiplier()) + shaft.bonusRounds() * ModularAmmo.WEAR_PER_SHOT;
     }
 }

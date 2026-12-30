@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:harvestheight",
+  "targets": [
+    "#masterforge:modifiable/mining"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "none",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/harvestheight/expander_height"
+      ],
+      "points": 1
+    }
+  ]
+}

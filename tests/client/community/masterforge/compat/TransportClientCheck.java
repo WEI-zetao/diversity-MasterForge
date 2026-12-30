@@ -60,7 +60,7 @@ final class TransportClientCheck {
         }
         if(!(player.containerMenu instanceof WoodenHopperMenu menu)) return;
         if(stage == 1 && menu.getSlot(28).getItem().is(Items.IRON_INGOT)) {
-            if(menu.slots.size() != 37) throw new AssertionError("wooden hopper menu did not display exactly one storage slot");
+            if(menu.slots.size() != 37 + community.masterforge.station.EquipmentSlots.COUNT) throw new AssertionError("wooden hopper menu did not display exactly one storage slot");
             mc.gameMode.handleContainerInput(menu.containerId, 28, 0, ContainerInput.QUICK_MOVE, player);
             stage = 2;
         } else if(stage == 2 && menu.getSlot(0).getItem().getCount() == 6) {

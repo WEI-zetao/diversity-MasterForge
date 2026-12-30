@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "masterforge:blueslime_repair_kit",
+    "masterforge:bone_repair_kit",
+    "masterforge:bronze_repair_kit",
+    "masterforge:cactus_repair_kit",
+    "masterforge:cobalt_repair_kit",
+    "masterforge:copper_repair_kit",
+    "masterforge:endstone_repair_kit",
+    "masterforge:firewood_repair_kit",
+    "masterforge:flint_repair_kit",
+    "masterforge:iron_repair_kit",
+    "masterforge:knightslime_repair_kit",
+    "masterforge:magmaslime_repair_kit",
+    "masterforge:manyullyn_repair_kit",
+    "masterforge:netherrack_repair_kit",
+    "masterforge:obsidian_repair_kit",
+    "masterforge:paper_repair_kit",
+    "masterforge:pigiron_repair_kit",
+    "masterforge:prismarine_repair_kit",
+    "masterforge:slime_repair_kit",
+    "masterforge:sponge_repair_kit",
+    "masterforge:stone_repair_kit",
+    "masterforge:wood_repair_kit"
+  ]
+}

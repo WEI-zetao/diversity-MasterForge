@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/pigiron_5",
+  "result": {
+    "id": "masterforge:molten_pigiron",
+    "amount": 450
+  }
+}

@@ -7,7 +7,7 @@ import appeng.api.stacks.AEItemKey;
 import appeng.api.storage.StorageCells;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.tool.Embossment;
 import community.masterforge.tool.Material;
 import community.masterforge.tool.ToolComposition;

@@ -28,7 +28,7 @@ public final class CommunityConfig {
             .define("spawnWithBook", true);
         CHESTS_KEEP_INVENTORY = builder.comment("Keep contents in broken pattern and part chests.")
             .define("chestsKeepInventory", true);
-        SLIME_ISLANDS = builder.comment("Generate slime islands and magma slime islands in new chunks.")
+        SLIME_ISLANDS = builder.comment("Generate slime, clay and magma islands in new chunks.")
             .define("genSlimeIslands", true);
         SLIME_ISLANDS_IN_FLAT_WORLDS = builder.comment("Generate floating slime islands in superflat worlds.")
             .define("genIslandsInSuperflat", false);

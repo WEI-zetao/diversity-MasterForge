@@ -1,6 +1,7 @@
 package community.masterforge.client.armory;
 
 import com.mojang.serialization.MapCodec;
+import community.masterforge.tool.TraitLevels;
 import community.masterforge.tool.ToolModifiers;
 import java.util.Optional;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,8 +19,8 @@ record ArmoryState(Optional<ToolModifiers.Upgrade> upgrade) implements RangeSele
         if(upgrade.isPresent()) {
             var mod = upgrade.get();
             if(!ArmoryVisuals.GLOW.get() && mod == ToolModifiers.Upgrade.GLOWING) return 0;
-            int points = ToolModifiers.of(stack).points(mod);
-            return points == 0 ? 0 : Math.min(3, 1 + (points - 1) / mod.perLevel);
+            int points = TraitLevels.of(stack).points(mod);
+            return points == 0 ? 0 : Math.min(3, Math.max(1, mod.level(points)));
         }
         if(!ArmoryVisuals.DAMAGE.get() || stack.getMaxDamage() <= 0) return 0;
         return stack.getDamageValue() / (float)stack.getMaxDamage();

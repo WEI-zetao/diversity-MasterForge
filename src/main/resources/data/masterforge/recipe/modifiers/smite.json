@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:smite",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 5,
+  "per_level": 24,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/smite/consecrated_soil"
+      ],
+      "points": 1
+    }
+  ]
+}

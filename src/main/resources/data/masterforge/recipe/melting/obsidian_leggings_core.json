@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_leggings_core",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 2500
+  },
+  "temperature": 881
+}

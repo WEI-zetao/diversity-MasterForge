@@ -1,7 +1,6 @@
 package community.masterforge.client.armory;
 
 import community.masterforge.client.screen.PartTableScreen;
-import community.masterforge.client.screen.StationPreview;
 import community.masterforge.client.screen.ToolStationScreen;
 
 import community.masterforge.registry.ModBlocks;
@@ -69,18 +68,19 @@ final class ArmoryGallery extends Screen {
         if(page==12) for(int i=0;i<256;i++) g.item(stress.get(i),i%20*16,i/20*16);
     }
 
-    private static void exercisePreview(ToolStationScreen screen) {
-        for(int y=0;y<screen.height;y+=5) for(int x=0;x<screen.width;x+=5) {
-            if(!screen.mouseScrolled(x,y,0,1)) continue;
-            var left=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT,0));
-            var right=new net.minecraft.client.input.MouseButtonEvent(x,y,new net.minecraft.client.input.MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT,0));
-            if(!screen.mouseClicked(left,false) || !screen.mouseDragged(left,22,12)
-                    || !screen.mouseReleased(left) || !screen.mouseClicked(right,false))
-                throw new AssertionError("Preview input failed");
-            System.out.println("ARMORY PREVIEW INPUT PASSED");
-            return;
+    private static void exerciseArmorStation(ToolStationScreen screen) {
+        var menu = screen.getMenu();
+        for (int i = 0; i < 4; i++) {
+            int mode = community.masterforge.station.ToolStationMenu.FIRST_ARMOR_MODE + i;
+            menu.setData(1, mode);
+            var kinds = community.masterforge.tool.ModularArmor.parts(i);
+            for (int slot = 0; slot < kinds.size(); slot++) {
+                menu.getSlot(slot).set(ModParts.part(Material.IRON, kinds.get(slot)));
+            }
+            var output = menu.getSlot(menu.inputCount()).getItem();
+            if (!output.is(community.masterforge.station.ToolStationMenu.armorIcon(mode).getItem()))
+                throw new AssertionError("Missing armor output " + i);
         }
-        throw new AssertionError("Missing preview");
     }
     private int worldTicks;
     private net.minecraft.client.CameraType camera;
@@ -107,9 +107,9 @@ final class ArmoryGallery extends Screen {
             net.minecraft.world.inventory.ContainerLevelAccess.NULL, true);
         var type = ToolType.SWORD;
         menu.setData(1,type.ordinal()+1);
-        menu.getSlot(0).set(ModParts.part(Material.WOOD,type.parts.get(0)));
-        menu.getSlot(1).set(ModParts.part(Material.COBALT,type.parts.get(1)));
-        menu.getSlot(2).set(ModParts.part(Material.BRONZE,type.parts.get(2)));
+        menu.getSlot(0).set(ModParts.part(Material.WOOD,type.parts().get(0)));
+        menu.getSlot(1).set(ModParts.part(Material.COBALT,type.parts().get(1)));
+        menu.getSlot(2).set(ModParts.part(Material.BRONZE,type.parts().get(2)));
         if(menu.getSlot(menu.inputCount()).getItem().isEmpty())
             throw new AssertionError("No workshop output");
         game.gui.setScreen(new ToolStationScreen(menu,game.player.getInventory(),
@@ -200,7 +200,7 @@ final class ArmoryGallery extends Screen {
                     gallery.showWorkshop(game);
                 }
                 if(gallery.page==9) {
-                    exercisePreview((ToolStationScreen)game.gui.screen());
+                    exerciseArmorStation((ToolStationScreen)game.gui.screen());
                     community.masterforge.compat.GalleryJei.show(false);
                 }
                 if(gallery.page==10) community.masterforge.compat.GalleryJei.show(true);
@@ -371,7 +371,7 @@ final class ArmoryGallery extends Screen {
                 stack.setDamageValue(i*23);
                 icon(g,stack,i*step,2*step,step);
             }
-            StationPreview.draw(g,tool(ToolType.SWORD,Material.MANYULLYN),5*step,2*step,2*step,1,35,10);
+            icon(g,tool(ToolType.SWORD,Material.MANYULLYN),5*step,2*step,2*step);
         }
     }
 

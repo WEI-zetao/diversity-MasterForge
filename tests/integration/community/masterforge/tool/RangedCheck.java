@@ -126,7 +126,7 @@ public final class RangedCheck {
     private static void checkMaterialImpact(ServerLevel level, ServerPlayer player) {
         var frag = new ToolComposition(Material.BONE, Material.IRON, Material.IRON, java.util.Optional.of(Material.IRON));
         var stars = ToolStacks.createTool(frag, ToolType.SHURIKEN);
-        check(MaterialTraits.sources(stars, frag).head(Material.BONE), "first shuriken blade lost its head trait");
+        check(TraitLevels.of(stars).rank("splintering") == 1, "first shuriken blade lost its head trait");
         var prismarine = ToolStacks.createTool(ToolType.ARROW.composition(Material.PRISMARINE, Material.WOOD, Material.FEATHER), ToolType.ARROW);
         prismarine.setDamageValue(36);
         var arrowStack = ModularAmmo.takeShot(prismarine, player, net.minecraft.world.InteractionHand.MAIN_HAND);

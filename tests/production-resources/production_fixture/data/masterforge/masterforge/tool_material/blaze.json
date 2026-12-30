@@ -1,0 +1,50 @@
+{
+  "ingredient": "minecraft:blaze_rod",
+  "base": "blaze",
+  "color": 123456,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "projectile": {
+    "shaft_multiplier": 0.8,
+    "bonus_rounds": 3
+  },
+  "traits": [
+    {
+      "id": "masterforge:xp_mend",
+      "parts": [
+        "masterforge:arrow_shaft"
+      ]
+    },
+    {
+      "id": "masterforge:collect",
+      "parts": [
+        "other:arrow_shaft"
+      ]
+    },
+    {
+      "id": "masterforge:hovering",
+      "parts": [
+        "masterforge:arrow_shaft"
+      ]
+    },
+    {
+      "id": "masterforge:magnetic",
+      "parts": [
+        "masterforge:all"
+      ],
+      "level": 4
+    },
+    {
+      "id": "masterforge:magnetic",
+      "parts": [
+        "masterforge:arrow_shaft"
+      ],
+      "level": 1
+    }
+  ],
+  "parts": [
+    "masterforge:arrow_shaft",
+    "masterforge:bowstring"
+  ]
+}

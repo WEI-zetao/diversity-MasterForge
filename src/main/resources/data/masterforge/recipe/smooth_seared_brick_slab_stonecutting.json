@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:smooth_seared_bricks",
+  "result": {
+    "id": "masterforge:smooth_seared_brick_slab",
+    "count": 2
+  }
+}

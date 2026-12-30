@@ -1,0 +1,21 @@
+{
+  "head": "pick_head",
+  "binding": "tool_binding",
+  "handle": "tool_handle",
+  "axe_head": "small_axe_head",
+  "large_blade": "broad_blade",
+  "broad_axe_head": "broad_axe_head",
+  "small_blade": "small_blade",
+  "tough_binding": "tough_binding",
+  "tough_handle": "tough_handle",
+  "bow_grip": "bow_grip",
+  "bow_limb": "bow_limb",
+  "hammer_head": "hammer_head",
+  "large_plate": "large_plate",
+  "repair_kit": "repair_kit",
+  "ingot": "ingot",
+  "nugget": "nugget",
+  "gear": "gear",
+  "plate": "plate",
+  "gem": "gem"
+}

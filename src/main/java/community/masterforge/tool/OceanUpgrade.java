@@ -16,7 +16,7 @@ final class OceanUpgrade {
             if (!slot.isArmor() && slot != net.minecraft.world.entity.EquipmentSlot.MAINHAND) continue;
             var stack = player.getItemBySlot(slot);
             if (!stack.isEmpty() && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
-                    && ToolModifiers.of(stack).points(ToolModifiers.Upgrade.OCEAN) > 0) {
+                    && TraitLevels.of(stack).strength(ToolModifiers.Upgrade.OCEAN) > 0) {
                 player.setAirSupply(player.getMaxAirSupply());
                 return;
             }

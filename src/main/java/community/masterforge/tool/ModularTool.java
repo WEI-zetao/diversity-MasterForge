@@ -26,15 +26,12 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.neoforged.neoforge.common.ItemAbilities;
 import net.neoforged.neoforge.common.ItemAbility;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.block.state.BlockState;
 import java.util.function.Consumer;
 
 @EventBusSubscriber(modid = MasterForge.MOD_ID)
-public class ModularTool extends Item {
+public class ModularTool extends ModularEquipment {
     private static final net.minecraft.resources.Identifier MODIFIER_KNOCKBACK =
         net.minecraft.resources.Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "modifier_knockback");
     public final ToolType type;
@@ -45,23 +42,7 @@ public class ModularTool extends Item {
         this.type = type;
     }
 
-    @Override
-    public boolean isBarVisible(ItemStack stack) {
-        return PowerCell.usableCharge(stack) > 0 || super.isBarVisible(stack);
-    }
-
-    @Override
-    public int getBarWidth(ItemStack stack) {
-        int energy = PowerCell.usableCharge(stack);
-        if (energy <= 0) return super.getBarWidth(stack);
-        int capacity = PowerCell.capacitorCapacity(stack);
-        return capacity > 0 ? Math.ceilDiv(13 * Math.min(energy, capacity), capacity) : super.getBarWidth(stack);
-    }
-
-    @Override
-    public int getBarColor(ItemStack stack) {
-        return PowerCell.usableCharge(stack) > 0 ? 0xFF3030 : super.getBarColor(stack);
-    }
+    @Override public ToolDefinition definition() { return type.definition(); }
 
     @Override
     public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
@@ -82,10 +63,8 @@ public class ModularTool extends Item {
             var ae = community.masterforge.compat.AeRouting.use(context, type);
             if (ae != InteractionResult.PASS) return ae;
         }
-        if (context.getPlayer() != null && context.getPlayer().isShiftKeyDown()) {
-            var charge = PowerCell.charge(context);
-            if (charge != InteractionResult.PASS) return charge;
-        }
+        var charge = tryCharge(context);
+        if (charge != InteractionResult.PASS) return charge;
         return switch(type) {
             case KAMA, SCYTHE -> CropTools.reap(context, type);
             case MATTOCK -> {
@@ -110,7 +89,7 @@ public class ModularTool extends Item {
                 || Items.IRON_SHOVEL.canPerformAction(stack, ability) || Items.IRON_HOE.canPerformAction(stack, ability);
             case KAMA -> Items.SHEARS.canPerformAction(stack, ability);
             case SCYTHE -> ability == ItemAbilities.SWORD_SWEEP
-                || (ability != ItemAbilities.SHEARS_DIG || stack.getOrDefault(ModDataComponents.MODIFIERS.get(), ToolModifiers.EMPTY).points(ToolModifiers.Upgrade.SILKTOUCH) > 0)
+                || (ability != ItemAbilities.SHEARS_DIG || TraitLevels.of(stack).strength(ToolModifiers.Upgrade.SILKTOUCH) > 0)
                     && Items.SHEARS.canPerformAction(stack, ability);
         };
     }
@@ -169,11 +148,11 @@ public class ModularTool extends Item {
 
     public void updateAttack(ItemStack stack, ToolComposition composition, boolean broken) {
         var attributes = stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        var modifiers = ToolModifiers.of(stack);
-        double damage = broken ? 0F : modifiers.attack(MaterialTraits.baseAttack(stack, composition, type == ToolType.KATANA ? ToolType.SWORD : type)) + AlienGrowth.attack(stack, composition);
+        var modifiers = TraitLevels.of(stack);
+        double damage = broken ? 0F : modifiers.attack(MaterialTraits.baseAttack(stack, composition, type)) + AlienGrowth.attack(stack, composition);
         if (type == ToolType.KATANA && !broken) damage -= 2;
         double speed = broken ? 0F : modifiers.attackSpeed(type) * (1 + type.handleBonus(composition, PartStats::attackSpeed)) - 4F;
-        double knockback = broken ? 0 : modifiers.points(ToolModifiers.Upgrade.KNOCKBACK) * 0.1;
+        double knockback = broken ? 0 : modifiers.strength(ToolModifiers.Upgrade.KNOCKBACK) * 0.1;
         boolean hasKnockback = attributes.modifiers().stream().anyMatch(entry ->
             entry.matches(Attributes.ATTACK_KNOCKBACK, MODIFIER_KNOCKBACK));
         if((knockback == 0 ? !hasKnockback : hasBaseAttribute(attributes, Attributes.ATTACK_KNOCKBACK, MODIFIER_KNOCKBACK, knockback))
@@ -207,7 +186,7 @@ public class ModularTool extends Item {
     private void updateSpongeEnchanting(ItemStack stack, ToolComposition composition, ServerLevel level) {
         var silkTouch = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
         boolean ownsSilkTouch = stack.getOrDefault(ModDataComponents.SPONGE_SILK_TOUCH.get(), false);
-        boolean wantsSilkTouch = MaterialTraits.has(stack, composition, Material.SPONGE);
+        boolean wantsSilkTouch = TraitLevels.forParts(stack, composition).rank("squeaky") > 0;
         int silkLevel = stack.getOrDefault(DataComponents.ENCHANTMENTS, net.minecraft.world.item.enchantment.ItemEnchantments.EMPTY).getLevel(silkTouch);
         if(wantsSilkTouch && silkLevel == 0) {
             stack.enchant(silkTouch, 1);
@@ -219,12 +198,9 @@ public class ModularTool extends Item {
     }
 
     public int durability(ItemStack stack, ToolComposition composition) {
-        int base = type.durability(composition);
-        int stone = MaterialTraits.sources(stack, composition).heads(Material.STONE);
-        for (int i = composition.head() == Material.STONE ? 1 : 0; i < stone; i++) {
-            base = (int) Math.max(1L, base * 80L / 100);
-        }
-        long upgraded = (long) ToolModifiers.of(stack).durability(base) + AlienGrowth.durability(stack, composition);
+        int base = TraitLevels.brittleDurability(type.baseDurability(composition),
+            TraitLevels.forParts(stack, composition).rank("cheapskate"));
+        long upgraded = (long) TraitLevels.of(stack).durability(base) + AlienGrowth.durability(stack, composition);
         return (int) Math.clamp(5 * upgraded, 1L, Integer.MAX_VALUE);
     }
 
@@ -241,6 +217,11 @@ public class ModularTool extends Item {
                               net.minecraft.world.entity.Entity owner, net.minecraft.world.entity.EquipmentSlot slot) {
         ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
         if(composition != null) {
+            if(ToolStacks.needsStatUpdate(stack)) {
+                int damage = stack.getDamageValue(), previousMax = stack.getMaxDamage();
+                ToolStacks.applyComposition(stack, composition);
+                ToolStacks.restoreWear(stack, damage, previousMax);
+            }
             boolean broken = stack.getOrDefault(ModDataComponents.BROKEN.get(), false);
             if(!broken) AlienGrowth.tick(stack, composition, owner);
             int maxDamage = durability(stack, composition);
@@ -252,14 +233,15 @@ public class ModularTool extends Item {
                     broken = true;
                 }
             }
+            PackTrait.removeLegacyMending(stack, level);
             updateAttack(stack, composition, broken);
             if(!broken && slot == net.minecraft.world.entity.EquipmentSlot.MAINHAND && owner instanceof LivingEntity living
                 && living.tickCount % 10 == 0) ModifierGlowBlock.illuminate(stack, level, living);
             if(!broken && owner instanceof net.minecraft.world.entity.player.Player player) {
                 MendingMoss.repair(stack, level, player);
-                if(MaterialTraits.has(stack, composition, Material.PIGIRON)) MaterialTraits.eatHeldTool(stack, player, level);
+                if(TraitLevels.forParts(stack, composition).rank("tasty") > 0) MaterialTraits.eatHeldTool(stack, player, level);
             }
-            if(MaterialTraits.has(stack, composition, Material.SPONGE) || stack.has(ModDataComponents.SPONGE_SILK_TOUCH.get())) {
+            if(TraitLevels.forParts(stack, composition).rank("squeaky") > 0 || stack.has(ModDataComponents.SPONGE_SILK_TOUCH.get())) {
                 updateSpongeEnchanting(stack, composition, level);
             }
             MaterialTraits.ecological(stack, composition, level, owner);
@@ -278,13 +260,13 @@ public class ModularTool extends Item {
         if (type == ToolType.KATANA && amount > 0) amount = (int) Math.min(Integer.MAX_VALUE, amount * 2L);
         amount = PowerCell.remainingWear(stack, amount);
         if (amount <= 0 || PowerCell.pay(stack, amount)) return 0;
-        int reinforced = ToolModifiers.of(stack).points(ToolModifiers.Upgrade.REINFORCED);
+        int reinforced = TraitLevels.of(stack).strength(ToolModifiers.Upgrade.REINFORCED);
         if(amount > 0 && reinforced > 0 && (reinforced == 5 || java.util.concurrent.ThreadLocalRandom.current().nextFloat() < reinforced * 0.2F)) return 0;
         var composition = stack.get(ModDataComponents.COMPOSITION.get());
         if (amount > 0 && composition != null) amount = MaterialTraits.adjustWear(stack, composition, amount);
-        if(amount > 0 && entity != null && composition != null && MaterialTraits.head(stack, composition, Material.MANYULLYN)) {
+        if(amount > 0 && entity != null && composition != null && TraitLevels.forParts(stack, composition).rank("insatiable") > 0) {
             amount = (int) Math.min(Integer.MAX_VALUE,
-                (long) amount + MaterialTraits.sources(stack, composition).heads(Material.MANYULLYN) * MaterialTraits.effectLevel(entity, ModMobEffects.INSATIABLE) / 3);
+                (long) amount + TraitLevels.of(stack).rank("insatiable") * MaterialTraits.effectLevel(entity, ModMobEffects.INSATIABLE) / 3);
         }
         amount = absorbOverslime(stack, amount);
         if (amount == 0) return 0;
@@ -298,34 +280,6 @@ public class ModularTool extends Item {
         return amount;
     }
 
-    private static java.util.function.BooleanSupplier tooltipDetails = () -> false;
-
-    public static void setTooltipDetails(java.util.function.BooleanSupplier details) {
-        tooltipDetails = details;
-    }
-
-    static boolean showsTooltipDetails(TooltipFlag flag) {
-        return flag.isAdvanced() || tooltipDetails.getAsBoolean();
-    }
-
-    static void appendOverslimeTooltip(ItemStack stack, Consumer<Component> output) {
-        int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
-        var parts = stack.get(ModDataComponents.COMPOSITION.get());
-        if (parts != null && (shield > 0 || parts.startingOverslime() > 0)) {
-            output.accept(Component.translatable("tooltip.masterforge.overslime_charge", shield, parts.overslimeCapacity()));
-        }
-    }
-
-    static int absorbOverslime(ItemStack stack, int damage) {
-        if (damage <= 0) return damage;
-        int shield = stack.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
-        int absorbed = Math.min(shield, damage);
-        if (absorbed == 0) return damage;
-        if (absorbed == shield) stack.remove(ModDataComponents.OVERSLIME.get());
-        else stack.set(ModDataComponents.OVERSLIME.get(), shield - absorbed);
-        return damage - absorbed;
-    }
-
     @Override
     public float getDestroySpeed(ItemStack stack, BlockState state) {
         return stack.getOrDefault(ModDataComponents.BROKEN.get(), false) ? 0.1F : super.getDestroySpeed(stack, state);
@@ -337,62 +291,14 @@ public class ModularTool extends Item {
         if(type == ToolType.MATTOCK) {
             var composition = stack.get(ModDataComponents.COMPOSITION.get());
             if(composition == null) return false;
-            if(state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)) {
-                return !state.is(ToolModifiers.harvestLevel(stack, composition.head()).incorrectBlocksForDrops());
+            for (var tag : type.mineable()) {
+                if (!state.is(tag)) continue;
+                var head = tag.equals(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)
+                    ? composition.binding() : composition.head();
+                return !state.is(ToolModifiers.harvestLevel(stack, head).incorrectBlocksForDrops());
             }
-            return state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)
-                && !state.is(ToolModifiers.harvestLevel(stack, composition.binding()).incorrectBlocksForDrops());
+            return false;
         }
         return super.isCorrectToolForDrops(stack, state);
-    }
-
-    private static Component partName(Material material, ToolPartItem.Kind kind) {
-        var name = material.fromPack() ? ToolPartItem.packName(material, kind).copy()
-            : Component.translatable("item.masterforge." + material.id + "_" + kind.id());
-        return name.withColor(material.color);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display,
-                                Consumer<Component> output, TooltipFlag flag) {
-        appendOverslimeTooltip(stack, output);
-        PowerCell.tooltip(stack, output);
-        switch (stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0)) {
-            case 1 -> output.accept(Component.translatable("tooltip.masterforge.certus_upgrade"));
-            case 2 -> output.accept(Component.translatable("tooltip.masterforge.fluix_upgrade"));
-            default -> { }
-        }
-        ToolComposition composition = stack.get(ModDataComponents.COMPOSITION.get());
-        boolean shift = tooltipDetails.getAsBoolean();
-        boolean details = flag.isAdvanced() || shift;
-        if (composition != null && !shift) MaterialTraits.addTooltips(stack, composition, output);
-        if (composition != null && details) {
-            var head = partName(composition.head(), type.head);
-            if(type.extra == null) output.accept(Component.translatable("tooltip.masterforge.two_parts", head,
-                partName(composition.handle(), type.handle)));
-            else output.accept(Component.translatable("tooltip.masterforge.parts", head, partName(composition.handle(), type.handle),
-                partName(composition.binding(), type.extra)));
-            composition.fourth().ifPresent(plate -> output.accept(Component.translatable("tooltip.masterforge.fourth_part",
-                partName(plate, type.parts.get(3)))));
-            if(type == ToolType.CLEAVER) output.accept(Component.translatable("tooltip.masterforge.cleaver_beheading"));
-            var modifiers = ToolModifiers.of(stack);
-            int mossLevel = modifiers.points(ToolModifiers.Upgrade.MENDING_MOSS);
-            if(mossLevel > 0) output.accept(Component.translatable("tooltip.masterforge.moss_xp",
-                stack.getOrDefault(ModDataComponents.MOSS_XP.get(), 0), MendingMoss.capacity(mossLevel)));
-            var fortified = stack.get(ModDataComponents.FORTIFIED_MATERIAL.get());
-            if(fortified != null) output.accept(Component.translatable("tooltip.masterforge.fortified",
-                fortified.coloredName()));
-            output.accept(modifiers.slots(stack, composition));
-            output.accept(modifiers.abilitySlots(stack));
-        }
-        if (composition != null) {
-            ToolModifiers.of(stack).addTooltips(output);
-            if (!details) output.accept(Component.translatable("tooltip.masterforge.shift_details"));
-        }
-        if(stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) {
-            output.accept(Component.translatable("tooltip.masterforge.broken"));
-        } else {
-            output.accept(Component.translatable("tooltip.masterforge.durability", stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()));
-        }
     }
 }

@@ -1,0 +1,37 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "masterforge:forged_core"
+      },
+      {
+        "texture": "masterforge:forged_plate"
+      },
+      {
+        "texture": "masterforge:forged_trim"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "masterforge:forged_core"
+      },
+      {
+        "texture": "masterforge:forged_plate"
+      },
+      {
+        "texture": "masterforge:forged_trim"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "masterforge:forged_core"
+      },
+      {
+        "texture": "masterforge:forged_plate"
+      },
+      {
+        "texture": "masterforge:forged_trim"
+      }
+    ]
+  }
+}

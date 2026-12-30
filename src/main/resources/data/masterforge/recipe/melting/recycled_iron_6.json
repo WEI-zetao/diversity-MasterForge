@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/iron_6",
+  "result": {
+    "id": "masterforge:molten_iron",
+    "amount": 540
+  }
+}

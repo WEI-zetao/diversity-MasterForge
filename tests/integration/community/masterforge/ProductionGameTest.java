@@ -10,6 +10,16 @@ import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 
 @EventBusSubscriber(modid = MasterForge.MOD_ID)
 public final class ProductionGameTest {
+    // Override the live registry without replacing the bundled defaults used for static part IDs.
+    @SubscribeEvent
+    public static void testPack(net.neoforged.neoforge.event.AddPackFindersEvent event) {
+        if (!net.neoforged.neoforge.server.loading.ServerModLoader.isGameTestServer()) return;
+        event.addPackFinders(Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "production_fixture"),
+            net.minecraft.server.packs.PackType.SERVER_DATA, Component.literal("Production fixtures"),
+            net.minecraft.server.packs.repository.PackSource.BUILT_IN, true,
+            net.minecraft.server.packs.repository.Pack.Position.TOP);
+    }
+
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
         if(!net.neoforged.neoforge.server.loading.ServerModLoader.isGameTestServer()) return;

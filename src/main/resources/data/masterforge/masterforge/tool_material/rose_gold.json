@@ -1,10 +1,41 @@
 {
   "ingredient": "masterforge:rose_gold_ingot",
   "base": "copper",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
   "color": 15967108,
   "head_durability": 175,
   "speed": 9,
-  "attack": 1,
+  "attack": 3,
   "handle_multiplier": 0.7,
   "extra_upgrade_slots": 1,
   "cast_only": true,
@@ -12,16 +43,50 @@
     {
       "id": "masterforge:speedup",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 1
     },
     {
       "id": "masterforge:xp_mend",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 1
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0.1,
+    "handle_mining_speed": 0.1,
+    "draw_speed": 0.15,
+    "velocity": -0.25,
+    "limb_accuracy": 0.15,
+    "limb_damage": 0,
+    "grip_durability": -0.3,
+    "grip_accuracy": 0.25,
+    "grip_damage": 1,
+    "core_durability": [
+      72,
+      117,
+      108,
+      90
+    ],
+    "core_armor": [
+      1,
+      4,
+      2,
+      0
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 18,
+    "plating_armor": 1,
+    "plating_toughness": 0,
+    "trim_durability": 9,
+    "trim_knockback_resistance": 0
+  }
 }

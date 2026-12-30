@@ -1,0 +1,55 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:tough_handle",
+      "x": 21,
+      "y": 52,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:hammer_head",
+      "x": 44,
+      "y": 29,
+      "scale": 2,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:large_plate",
+      "x": 57,
+      "y": 48,
+      "scale": 1,
+      "primary": false,
+      "repair": true
+    },
+    {
+      "item": "masterforge:large_plate",
+      "x": 25,
+      "y": 16,
+      "scale": 1,
+      "primary": false,
+      "repair": true
+    }
+  ],
+  "requires_forge": true,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 0.8
+  },
+  "multipliers": {
+    "attack_damage": 1.2,
+    "durability": 2.5,
+    "mining_speed": 0.4
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 2
+  },
+  "mineable": [
+    "minecraft:mineable/pickaxe"
+  ],
+  "mining_depth": 1,
+  "melee": true
+}

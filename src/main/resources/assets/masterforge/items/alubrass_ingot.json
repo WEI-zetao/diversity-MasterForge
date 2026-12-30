@@ -1,25 +1,12 @@
 {
   "model": {
-    "type": "minecraft:select",
-    "property": "minecraft:display_context",
-    "cases": [
+    "type": "minecraft:model",
+    "model": "masterforge:item/alubrass_ingot",
+    "tints": [
       {
-        "when": "gui",
-        "model": {
-          "type": "minecraft:model",
-          "model": "masterforge:item/inventory/alubrass_ingot"
-        }
+        "type": "minecraft:constant",
+        "value": 13161694
       }
-    ],
-    "fallback": {
-      "type": "minecraft:model",
-      "model": "masterforge:item/alubrass_ingot",
-      "tints": [
-        {
-          "type": "minecraft:constant",
-          "value": 13161694
-        }
-      ]
-    }
+    ]
   }
 }

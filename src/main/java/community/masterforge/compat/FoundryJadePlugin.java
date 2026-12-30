@@ -3,6 +3,8 @@ package community.masterforge.compat;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.CastingEntity;
+import community.masterforge.smeltery.FaucetEntity;
+import community.masterforge.smeltery.FoundryPortBlock;
 import community.masterforge.smeltery.FoundryBlock;
 import community.masterforge.smeltery.FoundryDrainEntity;
 import community.masterforge.smeltery.TinkerTankEntity;
@@ -10,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.neoforged.neoforge.fluids.FluidStack;
 import snownee.jade.api.Accessor;
+import snownee.jade.api.view.ProgressView;
 import snownee.jade.api.fluid.JadeFluidObject;
 import snownee.jade.api.view.ClientViewGroup;
 import snownee.jade.api.view.FluidView;
@@ -38,17 +41,64 @@ public final class FoundryJadePlugin implements IWailaPlugin {
         registration.registerFluidStorage(Storage.INSTANCE, SmelteryEntity.class);
         registration.registerFluidStorage(Storage.INSTANCE, FoundryDrainEntity.class);
         registration.registerFluidStorage(Storage.INSTANCE, CastingEntity.class);
+        registration.registerProgress(Cooling.INSTANCE, CastingEntity.class);
         registration.registerBlockDataProvider(ServerContents.INSTANCE, CastingEntity.class);
     }
 
     @Override public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(ClientContents.INSTANCE, FoundryBlock.class);
+        registration.registerBlockComponent(FaucetFilter.INSTANCE, FoundryPortBlock.class);
+        registration.registerProgressClient(CoolingClient.INSTANCE);
         registration.registerFluidStorageClient(StorageClient.INSTANCE);
     }
 
     private static final Identifier UID = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "foundry_contents");
 
+    private enum FaucetFilter implements IBlockComponentProvider {
+        INSTANCE;
+
+        private static final Identifier ID = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "faucet_filter");
+        @Override public Identifier getUid() { return ID; }
+
+        @Override public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            if(accessor.getBlockEntity() instanceof FaucetEntity faucet && !faucet.filter().isEmpty()) {
+                tooltip.add(Component.translatable("message.masterforge.faucet_filter",
+                    faucet.filter().getFluid().getFluidType().getDescription()));
+            }
+        }
+    }
+
     private static final Identifier FLUIDS = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "foundry_fluids");
+
+    private static final Identifier COOLING = Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "casting_progress");
+
+    private enum Cooling implements IServerExtensionProvider<ProgressView.Data> {
+        INSTANCE;
+
+        @Override public Identifier getUid() { return COOLING; }
+
+        @Override public List<ViewGroup<ProgressView.Data>> getGroups(Accessor<?> accessor) {
+            if(!(accessor instanceof BlockAccessor block) || !(block.getBlockEntity() instanceof CastingEntity table)
+                || table.cooling() == 0) return null;
+            var progress = new ProgressView.Data(table.coolingProgress(0F));
+            return List.of(new ViewGroup<>(List.of(progress), java.util.Optional.empty(), java.util.Optional.empty()));
+        }
+    }
+
+    private enum CoolingClient implements IClientExtensionProvider<ProgressView.Data, ProgressView> {
+        INSTANCE;
+
+        @Override public Identifier getUid() { return COOLING; }
+
+        @Override public List<ClientViewGroup<ProgressView>> getClientGroups(Accessor<?> accessor, List<ViewGroup<ProgressView.Data>> groups) {
+            return ClientViewGroup.map(groups, ProgressView::read, (source, target) -> {
+                for(var view : target.views) {
+                    view.text = Component.translatable("jade.masterforge.casting_progress");
+                    view.style.canDecrease(true);
+                }
+            });
+        }
+    }
 
     private enum Storage implements IServerExtensionProvider<FluidView.Data> {
         INSTANCE;
@@ -161,7 +211,6 @@ public final class FoundryJadePlugin implements IWailaPlugin {
             // 方块实体已通过 Minecraft 同步，只有客户端安装 Jade 时也能显示。
             if(serverContents.isEmpty() && !collectContents(data, accessor.getBlockEntity())) return;
             int cooling = data.getIntOr("cooling", 0);
-            if(cooling > 0) tooltip.add(Component.translatable("jade.masterforge.casting_cooling", cooling));
             int resultCount = data.getIntOr("casting_result_count", 0);
             if(resultCount > 0) {
                 var resultId = Identifier.tryParse(data.getStringOr("casting_result", ""));

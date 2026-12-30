@@ -1,0 +1,25 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:knockback",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 99,
+  "per_level": 10,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/knockback/piston"
+      ],
+      "points": 1
+    },
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/knockback/sticky_piston"
+      ],
+      "points": 1
+    }
+  ]
+}

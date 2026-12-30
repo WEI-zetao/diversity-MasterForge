@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 
 public final class CraftingStationMenu extends AbstractContainerMenu {
+    private final EquipmentSlots equipment;
     public static final int GRID_START = 1;
     public static final int PLAYER_START = 10;
     private static final int PLAYER_END = 46;
@@ -51,6 +52,7 @@ public final class CraftingStationMenu extends AbstractContainerMenu {
         for(int i = 0; i < 9; i++) addSlot(new Slot(grid, i, offset + 30 + i % 3 * 18, 17 + i / 3 * 18));
         addStandardInventorySlots(inventory, offset + 8, 84);
         for(int i = 0; i < chestSlots(); i++) addSlot(new Slot(this.chest, i, 8 + i % 9 * 18, 18 + i / 9 * 18));
+        equipment = new EquipmentSlots(inventory, getSlot(PLAYER_START), this::addSlot);
         addDataSlot(tabs);
         tabs.set(StationTabs.mask(access));
         refresh();
@@ -104,6 +106,8 @@ public final class CraftingStationMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
+        var gearMove = equipment.quickMove(player, getSlot(index), this::moveItemStackTo);
+        if (gearMove != null) return gearMove;
         refresh();
         var slot = slots.get(index);
         if(!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;

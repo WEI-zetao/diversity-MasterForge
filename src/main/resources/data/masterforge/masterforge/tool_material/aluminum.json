@@ -1,13 +1,42 @@
 {
-  "base": "iron",
-  "color": 13425117,
-  "head_durability": 204,
-  "speed": 6,
-  "attack": 4,
-  "handle_multiplier": 0.85,
-  "handle_durability": 60,
-  "extra_durability": 50,
   "ingredient": "#c:ingots/aluminum",
+  "base": "iron",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
+  "color": 13425117,
+  "head_durability": 225,
+  "speed": 5.5,
+  "attack": 3,
+  "handle_multiplier": 0.85,
   "cast_only": true,
   "neoforge:conditions": [
     {
@@ -17,5 +46,39 @@
         "tag": "c:ingots/aluminum"
       }
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0,
+    "handle_mining_speed": 0,
+    "draw_speed": 0.15,
+    "velocity": -0.15,
+    "limb_accuracy": -0.05,
+    "limb_damage": 0,
+    "grip_durability": -0.15,
+    "grip_accuracy": 0.15,
+    "grip_damage": 2,
+    "core_durability": [
+      104,
+      169,
+      156,
+      130
+    ],
+    "core_armor": [
+      1,
+      5,
+      3,
+      1
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 26,
+    "plating_armor": 1,
+    "plating_toughness": 0,
+    "trim_durability": 13,
+    "trim_knockback_resistance": 0
+  }
 }

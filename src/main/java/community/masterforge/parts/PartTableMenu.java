@@ -1,5 +1,6 @@
 package community.masterforge.parts;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModItems;
 import community.masterforge.registry.ModMenus;
@@ -18,6 +19,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class PartTableMenu extends AbstractContainerMenu {
+    private final EquipmentSlots equipment;
     public final boolean stencil;
     private final net.minecraft.world.inventory.DataSlot stationTabs = net.minecraft.world.inventory.DataSlot.standalone();
     public int stationTabs() { return stationTabs.get(); }
@@ -51,15 +53,15 @@ public final class PartTableMenu extends AbstractContainerMenu {
         addDataSlot(selection);
         addDataSlot(availablePatterns);
         selection.set(-1);
-        addSlot(new Slot(input, 0, stencil ? 48 : 26, 35) {
+        addSlot(new Slot(input, 0, stencil ? 48 : 26, 25) {
             @Override public boolean mayPlace(ItemStack stack) {
                 return stencil ? canShapePattern(stack) : canChooseWith(stack) || stack.getItem() instanceof PatternItem;
             }
         });
-        if(!stencil) addSlot(new Slot(input, 1, 48, 26) {
+        if(!stencil) addSlot(new Slot(input, 1, 48, 25) {
             @Override public boolean mayPlace(ItemStack stack) { return PartProduction.stock(owner.level().registryAccess(), stack) != null; }
         });
-        addSlot(new Slot(output, 0, 106, 35) {
+        addSlot(new Slot(output, 0, 106, 25) {
             @Override public boolean mayPlace(ItemStack stack) { return false; }
             @Override public boolean mayPickup(Player player) {
                 ItemStack expected = preview();
@@ -84,6 +86,7 @@ public final class PartTableMenu extends AbstractContainerMenu {
             }
         });
         addStandardInventorySlots(inventory, 8, 84);
+        equipment = new EquipmentSlots(inventory, getSlot(resultIndex + 1), this::addSlot);
         refreshAdjacentPatterns();
     }
 
@@ -184,12 +187,14 @@ public final class PartTableMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
+        var gearMove = equipment.quickMove(player, getSlot(index), this::moveItemStackTo);
+        if (gearMove != null) return gearMove;
         Slot slot = slots.get(index);
         if(!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if(index <= resultIndex) {
-            if(!moveItemStackTo(stack, resultIndex + 1, slots.size(), index == resultIndex)) return ItemStack.EMPTY;
+            if(!moveItemStackTo(stack, resultIndex + 1, equipment.inventoryEnd(), index == resultIndex)) return ItemStack.EMPTY;
         } else {
             boolean moved = slots.getFirst().mayPlace(stack) && moveItemStackTo(stack, 0, 1, false);
             if(!moved && !stencil && slots.get(1).mayPlace(stack)) {

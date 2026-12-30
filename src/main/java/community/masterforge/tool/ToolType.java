@@ -3,191 +3,162 @@ package community.masterforge.tool;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.ToDoubleFunction;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 
 import static community.masterforge.tool.ToolPartItem.Kind.*;
 
 public enum ToolType {
-    PICKAXE("pickaxe", HEAD, BINDING, BlockTags.MINEABLE_WITH_PICKAXE, 1F, 0F, 1.2F),
-    AXE("axe", AXE_HEAD, BINDING, BlockTags.MINEABLE_WITH_AXE, 1.1F, 0.5F, 1.1F),
-    SHOVEL("shovel", SHOVEL_HEAD, BINDING, BlockTags.MINEABLE_WITH_SHOVEL, 0.9F, 0F, 1F),
-    SWORD("sword", SMALL_BLADE, HANDLE, null, 1F, 1F, 1.6F),
-    HAMMER("hammer", BlockTags.MINEABLE_WITH_PICKAXE, 1.2F, 0.8F, 2.5F, 0.4F, 1, true,
-        TOUGH_HANDLE, HAMMER_HEAD, LARGE_PLATE, LARGE_PLATE),
-    EXCAVATOR("excavator", BlockTags.MINEABLE_WITH_SHOVEL, 1.25F, 0.7F, 1.75F, 0.28F, 1, false,
-        TOUGH_HANDLE, EXCAVATOR_HEAD, LARGE_PLATE, TOUGH_BINDING),
-    LUMBERAXE("lumberaxe", BlockTags.MINEABLE_WITH_AXE, 1.2F, 2F, 0.8F, 2F, 0.35F, 3, false,
-        List.of(TOUGH_HANDLE, BROAD_AXE_HEAD, LARGE_PLATE, TOUGH_BINDING)),
-    CLEAVER("cleaver", null, 1.56F, 3F / 1.3F, 0.7F, 2F, 1F, 0, false,
-        List.of(TOUGH_HANDLE, LARGE_BLADE, LARGE_PLATE, TOUGH_HANDLE)),
-    KAMA("kama", KAMA_HEAD, BINDING, PlantTag.MINEABLE, 1F, 0F, 1.3F),
-    SCYTHE("scythe", PlantTag.MINEABLE, 0.75F, 0.9F, 2.2F, 1F, 3, false,
-        TOUGH_HANDLE, SCYTHE_HEAD, TOUGH_BINDING, TOUGH_HANDLE),
-    MATTOCK("mattock", BlockTags.MINEABLE_WITH_AXE, 0.9F, 3F, 0.9F, 1F, 0.95F, 0, false,
-        List.of(HANDLE, AXE_HEAD, SHOVEL_HEAD)),
-    KATANA("katana", null, 1F, 1F, 1.8F, 1F, 1F, 0, false,
-        List.of(HANDLE, SMALL_BLADE, CROSS_GUARD, TOUGH_BINDING)),
-    RAPIER("rapier", null, 0.55F, 0F, 3F, 0.8F, 1F, 0, false,
-        List.of(HANDLE, SMALL_BLADE, CROSS_GUARD)),
-    BATTLE_SIGN("battle_sign", null, 0.86F, 0F, 1.2F, 1F, 1F, 0, false,
-        List.of(HANDLE, SIGN_HEAD)),
-    FRY_PAN("fry_pan", null, 1F, 0F, 1.4F, 1F, 1F, 0, false,
-        List.of(HANDLE, PAN_HEAD)),
-    SHORTBOW("shortbow", null, 0.7F, 1.5F, 1F, 1F, 0, false, BOW_LIMB, BOW_LIMB, BOWSTRING, BOW_GRIP),
-    CROSSBOW("crossbow", null, 0.8F, 2F, 1F, 1F, 0, false, TOUGH_HANDLE, BOW_LIMB, TOUGH_BINDING, BOWSTRING),
-    ARROW("arrow", null, 1F, 2F, 1F, 1F, 1F, 0, false, List.of(ARROW_SHAFT, ARROW_HEAD, FLETCHING)),
-    SHURIKEN("shuriken", null, 1F, 1F, 1F, 1F, 1F, 0, true,
-        List.of(KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE, KNIFE_BLADE));
-
-    public boolean isHeadPart(ToolPartItem.Kind kind) {
-        return kind == head || this == MATTOCK && kind == SHOVEL_HEAD;
-    }
-
-    private static final class PlantTag {
-        static final TagKey<Block> MINEABLE = TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
-            net.minecraft.resources.Identifier.fromNamespaceAndPath("masterforge", "mineable/crop_tool"));
-    }
+    PICKAXE("pickaxe"),
+    AXE("axe"),
+    SHOVEL("shovel"),
+    SWORD("sword"),
+    HAMMER("hammer"),
+    EXCAVATOR("excavator"),
+    LUMBERAXE("lumberaxe"),
+    CLEAVER("cleaver"),
+    KAMA("kama"),
+    SCYTHE("scythe"),
+    MATTOCK("mattock"),
+    KATANA("katana"),
+    RAPIER("rapier"),
+    BATTLE_SIGN("battle_sign"),
+    FRY_PAN("fry_pan"),
+    SHORTBOW("shortbow"),
+    CROSSBOW("crossbow"),
+    ARROW("arrow"),
+    SHURIKEN("shuriken");
 
     public final String id;
-    public final ToolPartItem.Kind head;
-    public final ToolPartItem.Kind extra;
-    public final ToolPartItem.Kind handle;
-    public final List<ToolPartItem.Kind> parts;
-    public final TagKey<Block> mineable;
-    public final float damageMultiplier;
-    public final float attackBonus;
-    public final float attackSpeed;
-    public final int miningDepth;
-    private final boolean fourthIsHead;
-    private final float durabilityMultiplier;
-    private final float miningMultiplier;
+    private final EquipmentDefinition.Reference<ToolDefinition> definition;
+    private record PartList(ToolDefinition source, List<ToolPartItem.Kind> kinds) {}
+    private volatile PartList partList;
 
-    ToolType(String id, ToolPartItem.Kind head, ToolPartItem.Kind extra, TagKey<Block> mineable,
-             float damageMultiplier, float attackBonus, float attackSpeed) {
-        this(id, mineable, damageMultiplier, attackBonus, attackSpeed, 1F, 1F, 0, false, List.of(HANDLE, head, extra));
-    }
-
-    ToolType(String id, TagKey<Block> mineable, float damageMultiplier, float attackSpeed,
-             float durabilityMultiplier, float miningMultiplier, int miningDepth, boolean fourthIsHead,
-             ToolPartItem.Kind... parts) {
-        this(id, mineable, damageMultiplier, 0F, attackSpeed, durabilityMultiplier, miningMultiplier,
-            miningDepth, fourthIsHead, List.of(parts));
-    }
-
-    ToolType(String id, TagKey<Block> mineable, float damageMultiplier, float attackBonus, float attackSpeed,
-             float durabilityMultiplier, float miningMultiplier, int miningDepth, boolean fourthIsHead,
-             List<ToolPartItem.Kind> parts) {
+    ToolType(String id) {
         this.id = id;
-        this.parts = parts;
-        this.handle = parts.get(0);
-        this.head = parts.get(1);
-        this.extra = parts.size() > 2 ? parts.get(2) : null;
-        this.mineable = mineable;
-        this.damageMultiplier = damageMultiplier;
-        this.attackBonus = attackBonus;
-        this.attackSpeed = attackSpeed;
-        this.durabilityMultiplier = durabilityMultiplier;
-        this.miningMultiplier = miningMultiplier;
-        this.miningDepth = miningDepth;
-        this.fourthIsHead = fourthIsHead;
+        definition = new EquipmentDefinition.Reference<>(id, ToolDefinition.class, ToolDefinition.CODEC);
     }
+
+    public ToolDefinition definition() {
+        return definition.get();
+    }
+
+    public List<ToolPartItem.Kind> parts() {
+        var source = definition();
+        var cached = partList;
+        if (cached == null || cached.source() != source) {
+            cached = new PartList(source, source.parts().stream().map(ToolDefinition.Part::item).toList());
+            partList = cached;
+        }
+        return cached.kinds();
+    }
+
+    public ToolPartItem.Kind head() { return definition().parts().get(1).item(); }
+    public ToolPartItem.Kind handle() { return definition().parts().getFirst().item(); }
+    public ToolPartItem.Kind extra() { return parts().size() > 2 ? parts().get(2) : null; }
+    public boolean isHeadPart(ToolPartItem.Kind kind) {
+        return definition().parts().stream().anyMatch(p -> p.item() == kind && p.primary());
+    }
+
+    public List<TagKey<Block>> mineable() { return definition().mineable(); }
+    public int miningDepth() { return definition().miningDepth(); }
+    public boolean requiresForge() { return definition().requiresForge(); }
+    boolean isMeleeWeapon() { return definition().melee(); }
+    public float attackBonus() { return definition().baseStats().attackDamage(); }
+    public float attackSpeed() { return definition().baseStats().attackSpeed(); }
+    public float damageMultiplier() { return definition().multipliers().attackDamage(); }
 
     public int durability(ToolComposition composition) {
+        int level = PackTrait.forTool(net.minecraft.world.item.ItemStack.EMPTY, composition, this)
+            .filter(trait -> trait.id().getPath().equals("cheapskate")).mapToInt(PackTrait::level).sum();
+        return TraitLevels.brittleDurability(baseDurability(composition), level);
+    }
+
+    int baseDurability(ToolComposition composition) {
+        float durabilityMultiplier = definition().multipliers().durability();
+        var parts = definition().parts();
         if(this == ARROW) {
             return Math.max(10, Math.round(ProjectileMaterials.durability(composition) * durabilityMultiplier));
         }
         if(this == SHURIKEN) {
-            var materials = List.of(composition.handle(), composition.head(), composition.binding(), composition.fourthOrBinding());
-            return Math.max(10, Math.round((float)materials.stream()
-                .mapToInt(material -> material.headDurability + material.extraDurability).average().orElseThrow()));
+            return Math.max(10, Math.round(headStat(composition,
+                material -> material.headDurability() + material.extraDurability()) * durabilityMultiplier));
         }
         if(this == SHORTBOW) {
-            float limbs = (composition.handle().limbDurability() + composition.head().limbDurability()) / 2F;
+            float limbs = headStat(composition, Material::limbDurability);
             return Math.max(1, Math.round(limbs * durabilityMultiplier * (1 + composition.fourth().map(m -> m.stats().gripDurability()).orElse(0F))));
         }
         if(this == CROSSBOW) {
-            return Math.max(1, Math.round((composition.head().limbDurability() + composition.binding().extraDurability
-                + composition.handle().extraDurability) * composition.handle().handleMultiplier) + composition.handle().handleDurability);
+            return Math.max(1, Math.round(((composition.head().limbDurability() + composition.binding().extraDurability()
+                + composition.handle().extraDurability()) * composition.handle().handleMultiplier() + composition.handle().handleDurability()) * durabilityMultiplier));
         }
         if(this == SCYTHE) {
             var handle2 = composition.fourthOrBinding();
-            float multiplier = (composition.handle().handleMultiplier + handle2.handleMultiplier) / 2;
-            float handleBonus = (composition.handle().handleDurability + handle2.handleDurability) / 2F;
-            float base = composition.head().headDurability + composition.binding().extraDurability;
+            float multiplier = (composition.handle().handleMultiplier() + handle2.handleMultiplier()) / 2;
+            float handleBonus = (composition.handle().handleDurability() + handle2.handleDurability()) / 2F;
+            float base = headStat(composition, Material::headDurability) + composition.binding().extraDurability();
             return Math.max(1, Math.round((base * multiplier + handleBonus) * durabilityMultiplier));
         }
-        if(requiresForge()) {
-            float heads = headStat(composition, material -> material.headDurability);
-            if(!fourthIsHead) heads += composition.fourthOrBinding().extraDurability;
-            return Math.max(1, Math.round((heads * composition.handle().handleMultiplier
-                + composition.handle().handleDurability) * durabilityMultiplier));
+        float heads = headStat(composition, Material::headDurability);
+        for (int i = 2; i < parts.size(); i++) {
+            if (parts.get(i).scale() == 0) heads += composition.material(i).extraDurability();
         }
-        if(this == MATTOCK || parts.size() == 2) {
-            return Math.max(1, Math.round(headStat(composition, material -> material.headDurability)
-                * composition.handle().handleMultiplier) + composition.handle().handleDurability);
-        }
-        int base = Math.round(composition.durability() * durabilityMultiplier);
-        if(this == SWORD) base = Math.round(base * 1.1F);
-        return composition.head() == Material.STONE ? (int) Math.max(1L, base * 80L / 100) : base;
+        float base = heads * composition.handle().handleMultiplier() + composition.handle().handleDurability();
+        if (parts.size() == 3 && parts.get(2).scale() == 0) base = Math.max(1, Math.round(base));
+        return Math.max(1, Math.round(base * durabilityMultiplier));
     }
 
-    public boolean requiresForge() { return this != SHORTBOW && parts.size() > 3; }
-
     public ToolComposition composition(Material head, Material handle, Material extra) {
-        return new ToolComposition(this.head == BOW_LIMB ? this.head.defaultMaterial(head) : head, this.handle.defaultMaterial(handle),
-            parts.size() > 2 ? this.extra.defaultMaterial(extra) : handle,
+        var parts = parts();
+        return new ToolComposition(parts.get(1).defaultMaterial(head), parts.getFirst().defaultMaterial(handle),
+            parts.size() > 2 ? parts.get(2).defaultMaterial(extra) : handle,
             parts.size() > 3 ? Optional.of(parts.get(3).defaultMaterial(this == SHORTBOW ? handle : extra)) : Optional.empty());
     }
 
     public boolean isAmmo() { return this == ARROW || this == SHURIKEN; }
 
-    boolean isMeleeWeapon() {
-        return switch(this) {
-            case AXE, SWORD, HAMMER, CLEAVER, KAMA, SCYTHE, RAPIER, KATANA, BATTLE_SIGN, FRY_PAN -> true;
-            default -> false;
-        };
-    }
-
     public boolean isBow() { return this == SHORTBOW || this == CROSSBOW; }
 
     public List<Material> repairMaterials(ToolComposition composition) {
-        if(this == SHORTBOW) return List.of(composition.head(), composition.handle());
-        if(this == CROSSBOW) return List.of(composition.head());
-        if(this == SHURIKEN) return List.of(composition.handle(), composition.head(), composition.binding(), composition.fourthOrBinding());
-        if(fourthIsHead) return List.of(composition.head(), composition.binding(), composition.fourthOrBinding());
-        return requiresForge() || this == MATTOCK ? List.of(composition.head(), composition.binding()) : List.of(composition.head());
+        var parts = definition().parts();
+        var materials = new java.util.ArrayList<Material>();
+        for (int i = 0; i < parts.size(); i++) {
+            if (parts.get(i).repair()) materials.add(composition.material(i));
+        }
+        return List.copyOf(materials);
     }
 
     public float miningSpeed(ToolComposition composition) {
-        return headStat(composition, material -> material.speed) * miningMultiplier * (1 + handleBonus(composition, PartStats::miningSpeed));
+        return headStat(composition, material -> material.speed()) * definition().multipliers().miningSpeed() * (1 + handleBonus(composition, PartStats::miningSpeed));
     }
 
     public float attack(ToolComposition composition) {
-        if(this == SHORTBOW) return composition.fourth().map(m -> m.stats().gripDamage().orElse(m.attack)).orElse(composition.head().attack);
-        return headStat(composition, material -> material.attack) * (1 + handleBonus(composition, PartStats::damage));
+        if(this == SHORTBOW) return composition.fourth().map(m -> m.stats().gripDamage().orElse(m.attack())).orElse(composition.head().attack());
+        return headStat(composition, Material::attack, true) * (1 + handleBonus(composition, PartStats::damage));
     }
 
     float handleBonus(ToolComposition composition, ToDoubleFunction<PartStats> stat) {
-        if(handle != HANDLE && handle != TOUGH_HANDLE) return 0;
+        if(handle() != HANDLE && handle() != TOUGH_HANDLE) return 0;
         double bonus = stat.applyAsDouble(composition.handle().stats());
         if(this == SCYTHE) bonus = (bonus + stat.applyAsDouble(composition.fourthOrBinding().stats())) / 2;
         return (float)bonus;
     }
 
     private float headStat(ToolComposition composition, ToDoubleFunction<Material> stat) {
-        double head = stat.applyAsDouble(composition.head());
-        if(this == SHURIKEN) {
-            return (float)((head + stat.applyAsDouble(composition.handle()) + stat.applyAsDouble(composition.binding())
-                + stat.applyAsDouble(composition.fourthOrBinding())) / 4);
-        }
-        if(!requiresForge() && this != MATTOCK || this == SCYTHE) return (float)head;
-        double plate = stat.applyAsDouble(composition.binding());
-        return (float)(fourthIsHead
-            ? (2 * head + plate + stat.applyAsDouble(composition.fourthOrBinding())) / 4
-            : (head + plate) / 2);
+        return headStat(composition, stat, false);
     }
 
-    public boolean accepts(ToolPartItem.Kind kind) { return parts.contains(kind); }
+    private float headStat(ToolComposition composition, ToDoubleFunction<Material> stat, boolean attack) {
+        var parts = definition().parts();
+        double total = 0, weights = 0;
+        for (int i = 0; i < parts.size(); i++) {
+            float scale = parts.get(i).scale();
+            if (scale == 0 || attack && !parts.get(i).attack()) continue;
+            total += stat.applyAsDouble(composition.material(i)) * scale;
+            weights += scale;
+        }
+        return (float)(total / weights);
+    }
+
+    public boolean accepts(ToolPartItem.Kind kind) { return parts().contains(kind); }
 }

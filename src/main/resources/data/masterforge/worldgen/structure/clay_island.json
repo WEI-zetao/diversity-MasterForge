@@ -1,0 +1,21 @@
+{
+  "type": "masterforge:clay_island",
+  "biomes": "#masterforge:has_structure/clay_island",
+  "step": "surface_structures",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "masterforge:terracube",
+          "weight": 1,
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 2,
+            "max_inclusive": 4
+          }
+        }
+      ]
+    }
+  }
+}

@@ -3,8 +3,10 @@ package community.masterforge.registry;
 import com.mojang.serialization.MapCodec;
 import community.masterforge.MasterForge;
 import community.masterforge.gadget.DryingRecipe;
+import community.masterforge.tool.ModifierRecipe;
 import community.masterforge.smeltery.Alloy;
 import community.masterforge.smeltery.Melting;
+import community.masterforge.smeltery.TagBlasting;
 import community.masterforge.smeltery.TableCastingRecipe;
 import community.masterforge.tool.AssemblyRecipe;
 import community.masterforge.tool.RepairRecipe;
@@ -24,8 +26,12 @@ public final class ModRecipes {
 
     public static final RecipeTypeEntry<Alloy> ALLOY = RECIPES.registerType("alloy", () -> new RecipeSerializer<>(Alloy.CODEC, Alloy.STREAM_CODEC), true);
     public static final RecipeTypeEntry<Melting> MELTING = RECIPES.registerType("melting", () -> new RecipeSerializer<>(Melting.CODEC, Melting.STREAM_CODEC), true);
+    public static final RecipeTypeEntry<ModifierRecipe> MODIFIER = RECIPES.registerType("modifier", () -> new RecipeSerializer<>(ModifierRecipe.CODEC, ModifierRecipe.STREAM_CODEC), true);
     public static final RecipeTypeEntry<DryingRecipe> DRYING = RECIPES.registerType("drying", () -> new RecipeSerializer<>(DryingRecipe.CODEC, DryingRecipe.STREAM_CODEC), true);
     public static final RecipeTypeEntry<TableCastingRecipe> TABLE_CASTING = RECIPES.registerType("table_casting", () -> new RecipeSerializer<>(TableCastingRecipe.CODEC, TableCastingRecipe.STREAM_CODEC), true);
+
+    public static final Supplier<RecipeSerializer<net.minecraft.world.item.crafting.BlastingRecipe>> TAG_BLASTING =
+        SERIALIZERS.register("tag_blasting", TagBlasting::serializer);
 
     public static final Supplier<RecipeSerializer<AssemblyRecipe>> ASSEMBLY = SERIALIZERS.register("assembly",
         () -> new RecipeSerializer<>(MapCodec.unit(AssemblyRecipe::new), AssemblyRecipe.STREAM_CODEC));

@@ -9,8 +9,7 @@ public final class ClientScreens {
 
     public static void register(IEventBus bus) {
         MaterialCatalog.register();
-        bus.addListener((net.neoforged.neoforge.client.event.RegisterPictureInPictureRenderersEvent event) ->
-            event.register(StationPreview.State.class, StationPreview::new));
+        UpgradeCatalog.register();
         bus.addListener(ClientScreens::screens);
     }
 

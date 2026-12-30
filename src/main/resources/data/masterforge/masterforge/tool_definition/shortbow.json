@@ -1,0 +1,53 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:bow_limb",
+      "x": 30,
+      "y": 21,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:bow_limb",
+      "x": 30,
+      "y": 63,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:bowstring",
+      "x": 54,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:bow_grip",
+      "x": 30,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 1.5
+  },
+  "multipliers": {
+    "attack_damage": 0.7,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": false
+}

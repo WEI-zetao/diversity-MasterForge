@@ -230,7 +230,7 @@ public final class RangedClientCheck {
                 type.composition(Material.COBALT, Material.BONE, Material.WOOD), type));
         }
         player.getInventory().setItem(6, ModItems.TOOL_STATION_ITEM.get().getDefaultInstance());
-        player.getInventory().setItem(7, community.masterforge.station.ToolStationForgeBlock.stack(community.masterforge.smeltery.Metal.MANYULLYN));
+        player.getInventory().setItem(7, community.masterforge.station.ToolStationForgeBlock.stack(community.masterforge.registry.ModFluids.Metal.MANYULLYN));
         player.getInventory().setItem(8, ItemStack.EMPTY);
         player.getInventory().setSelectedSlot(0);
 

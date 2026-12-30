@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

@@ -17,6 +17,16 @@ public record ToolComposition(Material head, Material handle, Material binding, 
         this(head, handle, binding, Optional.empty());
     }
 
+    public Material material(int slot) {
+        return switch (slot) {
+            case 0 -> handle;
+            case 1 -> head;
+            case 2 -> binding;
+            case 3 -> fourthOrBinding();
+            default -> throw new IllegalArgumentException("Invalid part slot " + slot);
+        };
+    }
+
     public ToolComposition replace(int slot, Material material) {
         return switch(slot) {
             case 0 -> new ToolComposition(head, material, binding, fourth);
@@ -34,28 +44,13 @@ public record ToolComposition(Material head, Material handle, Material binding, 
     }
 
     public boolean contains(Material material) {
-        return head.base() == material || handle.base() == material || binding.base() == material || fourth.map(Material::base).orElse(null) == material;
+        return head.equals(material) || handle.equals(material) || binding.equals(material) || fourth.filter(material::equals).isPresent();
     }
 
     public static final int MAX_OVERSLIME = 150;
-    private static final int BASE_OVERSLIME = 50;
-
-    public int overslimeCapacity() { return BASE_OVERSLIME + startingOverslime(); }
-
-    public int startingOverslime() {
-        return 25 * (slimePart(head) + slimePart(handle) + slimePart(binding) + fourth.map(ToolComposition::slimePart).orElse(0));
-    }
-
-    private static int slimePart(Material material) {
-        return switch (material.builtin()) {
-            case SLIME, BLUESLIME, MAGMASLIME, KNIGHTSLIME, SLIMEVINE_BLUE, SLIMEVINE_PURPLE,
-                 SLIMELEAF_BLUE, SLIMELEAF_ORANGE, SLIMELEAF_PURPLE -> 1;
-            default -> 0;
-        };
-    }
 
     public int durability() {
-        return Math.max(1, Math.round((head.headDurability + binding.extraDurability) * handle.handleMultiplier)
-            + handle.handleDurability);
+        return Math.max(1, Math.round((head.headDurability() + binding.extraDurability()) * handle.handleMultiplier())
+            + handle.handleDurability());
     }
 }

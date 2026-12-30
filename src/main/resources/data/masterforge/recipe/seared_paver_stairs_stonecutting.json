@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:seared_paver",
+  "result": {
+    "id": "masterforge:seared_paver_stairs",
+    "count": 1
+  }
+}

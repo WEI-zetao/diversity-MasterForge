@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_armor_trim",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 500
+  },
+  "temperature": 650
+}

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"masterforge:item/armory/forged_leggings_0","layer1":"masterforge:item/armory/forged_leggings_1","layer2":"masterforge:item/armory/forged_leggings_2"}}
+{"parent":"minecraft:item/generated","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/leggings/core","layer1":"masterforge:item/leggings/plate","layer2":"masterforge:item/leggings/trim"}}

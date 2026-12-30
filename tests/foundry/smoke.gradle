@@ -1,6 +1,7 @@
 gradle.beforeProject { p ->
     p.layout.buildDirectory.set(p.layout.projectDirectory.dir("build/foundry-tests"))
     p.afterEvaluate {
+        p.sourceSets.main.java.srcDir(p.file("tests/shared"))
         p.sourceSets.main.java.srcDir(p.file("tests/foundry/java"))
         p.sourceSets.main.resources.srcDir(p.file("tests/foundry/resources"))
         def withoutAlloyInputs = p.providers.gradleProperty("withoutAlloyInputs").isPresent()
@@ -10,6 +11,20 @@ gradle.beforeProject { p ->
         p.neoForge.runs.named("client") {
             gameDirectory.set(p.file("build/foundry-smoke/client"))
             systemProperty("masterforge.foundryClientSmoke", "true")
+            def armorPreview = p.providers.gradleProperty("armorPreview").isPresent()
+            if (armorPreview || p.providers.gradleProperty("armorJei").isPresent()) {
+                gameDirectory.set(p.file("build/armor-jei/client"))
+                systemProperty("masterforge.armorJei", "true")
+                programArgument("--quickPlaySingleplayer")
+                programArgument("ArmorJeiCheck")
+                if (armorPreview) {
+                    systemProperty("masterforge.armorPreview", "true")
+                    programArgument("--width")
+                    programArgument("1440")
+                    programArgument("--height")
+                    programArgument("900")
+                }
+            }
             if (p.providers.gradleProperty("jadeWorld").isPresent()) {
                 systemProperty("masterforge.jadeWorld", "true")
                 programArgument("--quickPlaySingleplayer")

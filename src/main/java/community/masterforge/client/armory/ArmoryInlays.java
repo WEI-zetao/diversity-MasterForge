@@ -1,6 +1,7 @@
 package community.masterforge.client.armory;
 
 import community.masterforge.registry.ModDataComponents;
+import community.masterforge.tool.TraitLevels;
 import community.masterforge.tool.ToolModifiers;
 import net.aquiferic.diversitycore.util.Chroma;
 import net.minecraft.world.item.ItemStack;
@@ -41,8 +42,7 @@ final class ArmoryInlays {
     static int indexed(ItemStack stack, int zone, int tone, int base, long tick) {
         int module = stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0);
         if(zone == 3 && tone == 3 && module > 0) return module == 1 ? 0x76ebff : 0xc172ff;
-        var mods = stack.get(ModDataComponents.MODIFIERS.get());
-        if(mods == null || mods.progress().isEmpty()) return base;
+        var mods = TraitLevels.of(stack);
         int index = zone == 2 || tone == 2 ? 0 : tone == 1 ? 1 : 2;
         for(var detail : ZONES[zone]) {
             int points = mods.points(detail.upgrade);
@@ -62,8 +62,7 @@ final class ArmoryInlays {
             int module = stack.getOrDefault(ModDataComponents.AE_UPGRADE.get(), 0);
             if(module > 0) return module == 1 ? 0x76ebff : 0xc172ff;
         }
-        var mods = stack.get(ModDataComponents.MODIFIERS.get());
-        if(mods == null || mods.progress().isEmpty()) return base;
+        var mods = TraitLevels.of(stack);
         for(var detail : ZONES[zone]) {
             // Noisy surfaces get small inlays. Plain areas take a wider band at high levels.
             if(mask!=0 && (mask & detail.bits) != detail.bits) continue;

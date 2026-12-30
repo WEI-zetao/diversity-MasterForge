@@ -1,0 +1,47 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:handle",
+      "x": 22,
+      "y": 53,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:kama_head",
+      "x": 31,
+      "y": 22,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:binding",
+      "x": 51,
+      "y": 34,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 1.3
+  },
+  "multipliers": {
+    "attack_damage": 1,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [
+    "masterforge:mineable/crop_tool"
+  ],
+  "mining_depth": 0,
+  "melee": true
+}

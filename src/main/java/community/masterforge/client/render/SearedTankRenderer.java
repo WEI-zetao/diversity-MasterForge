@@ -30,6 +30,6 @@ final class SearedTankRenderer implements BlockEntityRenderer<SearedTankEntity, 
     }
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
-        if (state.fuel != null) MoltenGeometry.tankFuel(pose, nodes, state.fuel, 0.12F + 0.76F * state.fill);
+        if (state.fuel != null) MoltenGeometry.tankFuel(pose, nodes, state.fuel, state.fill);
     }
 }

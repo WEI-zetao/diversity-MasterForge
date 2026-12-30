@@ -1,5 +1,6 @@
 package community.masterforge.client.screen;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.gadget.WoodenHopperMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -8,7 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class WoodenHopperScreen extends AbstractContainerScreen<WoodenHopperMenu> {
     WoodenHopperScreen(WoodenHopperMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176, 133);
+        super(menu, inventory, title, 176, 133 + EquipmentSlots.HEIGHT);
         this.inventoryLabelY = 39;
     }
 

@@ -1,6 +1,6 @@
 package community.masterforge.client.screen;
 
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 
 public final class FluidAmountCheck {
     public static void verify() {

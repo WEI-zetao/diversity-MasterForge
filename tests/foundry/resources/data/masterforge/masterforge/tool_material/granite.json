@@ -12,14 +12,14 @@
     {
       "id": "masterforge:repair",
       "parts": [
-        "head"
+        "masterforge:head"
       ],
       "level": 2
     },
     {
       "id": "masterforge:energy_capacity",
       "parts": [
-        "handle"
+        "masterforge:handle"
       ],
       "level": 2
     }

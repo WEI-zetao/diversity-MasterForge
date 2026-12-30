@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:depth_strider",
+  "targets": [
+    "#masterforge:modifiable/feet"
+  ],
+  "max_level": 3,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:gems/prismarine"
+      ],
+      "points": 1
+    }
+  ]
+}

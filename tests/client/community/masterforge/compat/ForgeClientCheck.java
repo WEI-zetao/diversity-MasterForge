@@ -84,9 +84,9 @@ public final class ForgeClientCheck implements IModPlugin {
         if(++ticks > 700) throw new AssertionError("Forge client check timed out at stage " + stage + " slot " + inserted);
         if(stage == 0) {
             check(jei.getRecipeManager().createRecipeLookup(ToolAssemblyCategory.FORGE).get().count() == java.util.Arrays.stream(ToolType.values())
-                .filter(ToolType::requiresForge).mapToInt(type -> type.head.materials().size()).sum(), "missing JEI advanced tool recipes");
+                .filter(ToolType::requiresForge).mapToInt(type -> type.head().materials().size()).sum(), "missing JEI advanced tool recipes");
             check(jei.getRecipeManager().createRecipeLookup(ToolAssemblyCategory.STATION).get().count() == java.util.Arrays.stream(ToolType.values())
-                .filter(type -> !type.requiresForge()).mapToInt(type -> type.head.materials().size()).sum(), "missing JEI basic tool recipes");
+                .filter(type -> !type.requiresForge()).mapToInt(type -> type.head().materials().size()).sum(), "missing JEI basic tool recipes");
             var focusFactory = jei.getJeiHelpers().getFocusFactory();
             var role = mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT;
             var item = mezz.jei.api.constants.VanillaTypes.ITEM_STACK;
@@ -138,7 +138,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), "time set noon");
                 host.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
                 host.level().setBlockAndUpdate(FORGE, ModBlocks.TOOL_FORGE.get().defaultBlockState().setValue(
-                    community.masterforge.station.ToolStationForgeBlock.BASE, community.masterforge.smeltery.Metal.GOLD));
+                    community.masterforge.station.ToolStationForgeBlock.BASE, community.masterforge.registry.ModFluids.Metal.GOLD));
                 host.level().setBlockAndUpdate(FORGE.east(), ModBlocks.TOOL_STATION.get().defaultBlockState());
                 for(BlockPos pos : BlockPos.betweenClosed(FORGE.offset(-2, -2, -2), FORGE.offset(2, -2, 3))) {
                     host.level().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
@@ -148,7 +148,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 host.getInventory().setItem(8, net.minecraft.world.item.ItemStack.EMPTY);
                 host.getInventory().setItem(7, ToolStacks.createTool(
                     new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE));
-                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, ModParts.part(MATERIALS.get(i), TOOL.parts.get(i)));
+                for(int i = 0; i < 4; i++) host.getInventory().setItem(i, ModParts.part(MATERIALS.get(i), TOOL.parts().get(i)));
             });
             stage++;
             return;
@@ -200,9 +200,45 @@ public final class ForgeClientCheck implements IModPlugin {
             var rendered = ToolStacks.createTool(new community.masterforge.tool.ToolComposition(Material.ENDSTONE, Material.WOOD, Material.WOOD), ToolType.PICKAXE);
             check(!rendered.getHoverName().getString().contains("item.masterforge"), "endstone tool translation missing");
             System.out.println("MATERIAL_CLIENT_CHECK_PASSED: synchronized alloy and builder recipes, actual Alien inventory growth");
-            var recipe = jei.getRecipeManager().createRecipeLookup(ProductionCategory.UPGRADE).get()
-                .filter(entry -> entry.id().getPath().equals("embossment/sword/bone_small_blade")).findFirst().orElseThrow();
-            check(recipe.required().size() == 4 && recipe.result().has(ModDataComponents.EMBOSSMENT.get()), "JEI lost embossment recipe");
+            var upgrades = jei.getRecipeManager().createRecipeLookup(ProductionCategory.UPGRADE).get()
+                .filter(entry -> !community.masterforge.tool.ToolModifiers.of(entry.result()).progress().isEmpty()).toList();
+            for (var upgrade : community.masterforge.tool.TraitRegistry.upgrades()) {
+                var matches = upgrades.stream().filter(entry -> community.masterforge.tool.ToolModifiers.of(entry.result())
+                    .points(upgrade) > 0).toList();
+                if (matches.isEmpty() || upgrade.id.equals("haste") && matches.size() != 2)
+                    throw new AssertionError("Missing material recipes for " + upgrade.id);
+                for (var group : matches) {
+                    var first = group.variants().getFirst();
+                    for (var variant : group.variants()) {
+                        if (variant.materials().getFirst().getItem() != first.materials().getFirst().getItem()
+                                || !variant.required().stream().map(s -> s.getItem()).toList()
+                                    .equals(first.required().stream().map(s -> s.getItem()).toList()))
+                            throw new AssertionError("Rotating material for " + upgrade.id);
+                    }
+                    for (var variant : group.variants()) {
+                        if (variant.template().getItem() != variant.result().getItem()
+                                || community.masterforge.tool.ToolModifiers.of(variant.result()).points(upgrade) <= 0)
+                            throw new AssertionError("Mismatched JEI variant " + upgrade.id);
+                    }
+                    for (var toolType : community.masterforge.tool.ToolType.values()) {
+                        boolean present = group.variants().stream().anyMatch(v -> v.template().is(community.masterforge.tool.ToolStacks.toolItem(toolType)));
+                        if (present != upgrade.supports(toolType)) throw new AssertionError(upgrade.id + " on " + toolType);
+                    }
+                }
+            }
+            var groups = jei.getRecipeManager().createRecipeLookup(ProductionCategory.UPGRADE).get()
+                .filter(e -> e.result().has(community.masterforge.registry.ModDataComponents.EMBOSSMENT.get())).toList();
+            if (groups.size() != 1) throw new AssertionError("Expected one embossment recipe");
+            for (var v : groups.getFirst().variants()) {
+                var donor = v.result().get(community.masterforge.registry.ModDataComponents.EMBOSSMENT.get());
+                var parts = v.template().get(community.masterforge.registry.ModDataComponents.COMPOSITION.get());
+                if (v.required().size() != 4 || parts.contains(donor.material())
+                        || !((community.masterforge.tool.ModularTool)v.template().getItem()).type.parts().contains(donor.part()))
+                    throw new AssertionError("Invalid embossment example");
+            }
+            System.out.println("EMBOSSMENT_JEI_PASS " + groups.getFirst().variants().size());
+            System.out.println("UPGRADE_JEI_CHECK_PASSED " + upgrades.size());
+
             var id = player.getUUID();
             server.execute(() -> {
                 var host = server.getPlayerList().getPlayer(id);
@@ -412,7 +448,7 @@ public final class ForgeClientCheck implements IModPlugin {
 
     private static <T> void checkMelting(mezz.jei.api.helpers.IPlatformFluidHelper<T> fluids) {
         for(var fuel : List.of(net.minecraft.world.level.material.Fluids.LAVA,
-                ModFluids.source(community.masterforge.smeltery.Metal.BLAZING_BLOOD))) {
+                ModFluids.source(community.masterforge.registry.ModFluids.Metal.BLAZING_BLOOD))) {
             var input = fluids.create(net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(fuel), 50);
             var use = jei.getJeiHelpers().getFocusFactory().createFocus(
                 mezz.jei.api.recipe.RecipeIngredientRole.INPUT, fluids.getFluidIngredientType(), input);
@@ -420,7 +456,7 @@ public final class ForgeClientCheck implements IModPlugin {
                 .anyMatch(entry -> entry.fluid() == fuel && entry.fuel().amount() == 50 && entry.fuel().duration() == 400),
                 "Missing JEI fuel lookup for " + fuel);
         }
-        var cobalt = ModFluids.source(community.masterforge.smeltery.Metal.COBALT);
+        var cobalt = ModFluids.source(community.masterforge.registry.ModFluids.Metal.COBALT);
         var holder = net.minecraft.core.registries.BuiltInRegistries.FLUID.wrapAsHolder(cobalt);
         var result = fluids.create(holder, 180);
         var focus = jei.getJeiHelpers().getFocusFactory().createFocus(

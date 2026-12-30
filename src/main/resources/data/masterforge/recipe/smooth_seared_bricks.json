@@ -1,10 +1,8 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "building",
-  "ingredients": [
-    "masterforge:seared_bricks"
-  ],
+  "type": "minecraft:stonecutting",
+  "ingredient": "#masterforge:seared_masonry",
   "result": {
-    "id": "masterforge:smooth_seared_bricks"
+    "id": "masterforge:smooth_seared_bricks",
+    "count": 1
   }
 }

@@ -65,7 +65,9 @@ public final class FoundryBlock extends BaseEntityBlock {
     }
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        if(level.isClientSide()) return null;
+        if(level.isClientSide()) return casting
+            ? createTickerHelper(type, ModBlockEntities.CASTING_ENTITY.get(), (world, pos, block, table) -> table.tickVisualCooling())
+            : null;
         return casting
             ? createTickerHelper(type, ModBlockEntities.CASTING_ENTITY.get(), (world, pos, block, table) -> table.tick())
             : createTickerHelper(type, ModBlockEntities.SMELTERY_ENTITY.get(), (world, pos, block, furnace) -> {
@@ -86,23 +88,22 @@ public final class FoundryBlock extends BaseEntityBlock {
             if(!(level.getBlockEntity(pos) instanceof CastingEntity table)) return InteractionResult.PASS;
             boolean fluidItem = net.neoforged.neoforge.transfer.access.ItemAccess.forPlayerInteraction(player, hand).oneByOne()
                 .getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.ITEM) != null;
+            if(!table.isBasin() && table.canTake() && (table.hasCooledResult() || !fluidItem)) {
+                return useWithoutItem(state, level, pos, player, hit);
+            }
             if(level instanceof ServerLevel) {
                 boolean mold = table.accepts(stack);
                 if(mold && table.place(stack)) {
                     if(!player.hasInfiniteMaterials()) stack.shrink(1);
-                    hint(player, "placed");
                     return InteractionResult.SUCCESS;
                 }
                 var fluidInput = table.fluids(hit.getDirection());
                 if(fluidInput != null && fluidItem && table.canInteractWithFluidContainer()) {
-                    if(!net.neoforged.neoforge.transfer.fluid.FluidUtil.interactWithFluidHandler(player, hand, pos, fluidInput, null)) {
-                        hint(player, "cannot_pour");
-                    }
+                    net.neoforged.neoforge.transfer.fluid.FluidUtil.interactWithFluidHandler(player, hand, pos, fluidInput, null);
                     return InteractionResult.SUCCESS;
                 }
                 if(!mold) return InteractionResult.PASS;
-                hint(player, "occupied");
-            } else if(!(!table.isBasin() && CastingEntity.acceptsBuiltinMold(stack)) && !TableCastingRecipe.clientAccepts(stack, table.isBasin())
+            } else if(!(!table.isBasin() && CastingEntity.acceptsLegacyMold(stack)) && !TableCastingRecipe.clientAccepts(stack, table.isBasin())
                 && !(fluidItem && table.canInteractWithFluidContainer())) {
                 return InteractionResult.PASS;
             }
@@ -116,16 +117,9 @@ public final class FoundryBlock extends BaseEntityBlock {
             BlockHitResult hit) {
         if(level instanceof ServerLevel) {
             if(casting && level.getBlockEntity(pos) instanceof CastingEntity table) {
-                if(table.cooling() > 0) hint(player, "cooling");
-                else if(table.hasPendingFluid()) {
-                    hint(player, table.needsFluidRecovery() ? "table_recover_fluid" : "table_partial_fluid");
-                }
-                else if(player.isShiftKeyDown() || table.hasResult()) {
+                if(!table.isBasin() || player.isShiftKeyDown() || table.hasCooledResult()) {
                     ItemStack taken = table.take();
                     if(!taken.isEmpty()) player.getInventory().placeItemBackInInventory(taken, net.minecraft.util.Prediction.SERVER_ONLY);
-                    else hint(player, "empty_table");
-                } else {
-                    hint(player, "use_faucet");
                 }
             } else if(level.getBlockEntity(pos) instanceof SmelteryEntity furnace) {
                 if(player.isShiftKeyDown()) {

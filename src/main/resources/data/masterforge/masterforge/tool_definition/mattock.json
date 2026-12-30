@@ -1,0 +1,48 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:handle",
+      "x": 22,
+      "y": 53,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:axe_head",
+      "x": 31,
+      "y": 22,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:shovel_head",
+      "x": 51,
+      "y": 34,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 3,
+    "attack_speed": 0.9
+  },
+  "multipliers": {
+    "attack_damage": 0.9,
+    "durability": 1,
+    "mining_speed": 0.95
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [
+    "minecraft:mineable/axe",
+    "minecraft:mineable/shovel"
+  ],
+  "mining_depth": 0,
+  "melee": false
+}

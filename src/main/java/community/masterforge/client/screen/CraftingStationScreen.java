@@ -1,7 +1,9 @@
 package community.masterforge.client.screen;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.station.CraftingStationMenu;
 import community.masterforge.station.StationTabs;
+import net.aquiferic.diversitycore.client.screen.GuiSprites;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -10,7 +12,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 final class CraftingStationScreen extends AbstractContainerScreen<CraftingStationMenu> {
     CraftingStationScreen(CraftingStationMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, 176 + menu.mainX(), 166);
+        super(menu, inventory, title, 176 + menu.mainX(), 166 + EquipmentSlots.HEIGHT);
+        inventoryLabelY -= EquipmentSlots.HEIGHT;
         titleLabelX += menu.mainX();
         inventoryLabelX += menu.mainX();
     }
@@ -24,20 +27,19 @@ final class CraftingStationScreen extends AbstractContainerScreen<CraftingStatio
         super.extractBackground(g, mouseX, mouseY, time);
         int main = leftPos + menu.mainX();
         StationArt.tabs(g, main + 4, topPos - 20, menu.stationTabs(), StationTabs.CRAFTING_STATION, mouseX, mouseY);
-        StationArt.draw(g, "blank", main, topPos, 0, 0, 176, 166);
-        for(int i = 0; i < 10; i++) {
-            var slot = menu.getSlot(i);
-            StationArt.slot(g, leftPos + slot.x, topPos + slot.y);
+        StationArt.panel(g, menu, leftPos, topPos, menu.mainX(), imageHeight);
+        StationArt.slots(g, menu, leftPos, topPos, CraftingStationMenu.GRID_START, 9);
+        StationArt.result(g, menu.getSlot(0), leftPos, topPos);
+        if (menu.chestSlots() > 0) {
+            int height = 26 + 18 * Math.ceilDiv(menu.chestSlots(), 9);
+            MsfWidgets.slice(g, GuiSprites.PANEL, leftPos, topPos, 176, height);
+            g.text(font, Component.translatable("container.chest"), leftPos + 8, topPos + 6, StationArt.INK, false);
+            StationArt.slots(g, menu, leftPos, topPos, CraftingStationMenu.PLAYER_START + Inventory.INVENTORY_SIZE, menu.chestSlots());
         }
-        g.text(font, Component.literal("→"), main + 97, topPos + 38, 0xFF555555, false);
-        if(menu.chestSlots() > 0) {
-            int height = 26 + 18 * (menu.chestSlots() / 9);
-            g.fill(leftPos, topPos, leftPos + 176, topPos + height, 0xFFC6C6C6);
-            g.outline(leftPos, topPos, 176, height, 0xFF555555);
-            g.text(font, Component.translatable("container.chest"), leftPos + 8, topPos + 6, 0xFF404040, false);
-            for(int i = 0; i < menu.chestSlots(); i++) {
-                StationArt.slot(g, leftPos + 8 + i % 9 * 18, topPos + 18 + i / 9 * 18);
-            }
-        }
+    }
+
+    @Override protected void extractLabels(GuiGraphicsExtractor g, int x, int y) {
+        g.text(font, title, titleLabelX, titleLabelY, StationArt.INK, false);
+        g.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, StationArt.INK, false);
     }
 }

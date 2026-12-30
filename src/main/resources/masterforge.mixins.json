@@ -4,6 +4,9 @@
   "mixins": [
     "ExperienceOrbMixin"
   ],
+  "client": [
+    "client.EquipmentLayerRendererMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }

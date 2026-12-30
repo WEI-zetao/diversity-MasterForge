@@ -1,0 +1,55 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:tough_handle",
+      "x": 17,
+      "y": 54,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:large_blade",
+      "x": 36,
+      "y": 19,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:tough_binding",
+      "x": 56,
+      "y": 29,
+      "scale": 0,
+      "primary": false,
+      "repair": true
+    },
+    {
+      "item": "masterforge:tough_handle",
+      "x": 37,
+      "y": 47,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": true,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 0.9
+  },
+  "multipliers": {
+    "attack_damage": 0.75,
+    "durability": 2.2,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 2
+  },
+  "mineable": [
+    "masterforge:mineable/crop_tool"
+  ],
+  "mining_depth": 3,
+  "melee": true
+}

@@ -1,0 +1,27 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:glowing",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/glowing/glowing_ingredient"
+      ],
+      "points": 1
+    },
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/glowing/ender_eye",
+        "#c:dusts/glowstone",
+        "#c:dusts/glowstone"
+      ],
+      "points": 1
+    }
+  ]
+}

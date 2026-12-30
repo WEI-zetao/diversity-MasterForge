@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/copper_5",
+  "result": {
+    "id": "masterforge:molten_copper",
+    "amount": 450
+  }
+}

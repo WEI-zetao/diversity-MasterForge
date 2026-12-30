@@ -2,20 +2,20 @@
   "type": "masterforge:alloy",
   "ingredients": [
     {
-      "ingredient": "masterforge:molten_iron",
-      "amount": 45
+      "ingredient": "masterforge:molten_obsidian",
+      "amount": 250
     },
     {
       "ingredient": "masterforge:molten_purple_slime",
-      "amount": 125
+      "amount": 250
     },
     {
-      "ingredient": "masterforge:molten_seared_stone",
-      "amount": 500
+      "ingredient": "masterforge:molten_cobalt",
+      "amount": 90
     }
   ],
   "result": {
     "id": "masterforge:molten_knightslime",
-    "amount": 45
+    "amount": 180
   }
 }

@@ -1,58 +1,60 @@
 package community.masterforge.client.screen;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.registry.ModParts;
 import community.masterforge.parts.PartTableMenu;
 import community.masterforge.parts.PartProduction;
 import community.masterforge.tool.ToolPartItem.Kind;
+import net.aquiferic.diversitycore.client.screen.GuiSprites;
+import net.aquiferic.diversitycore.client.screen.widgets.ChoiceGrid;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu> {
     public PartTableScreen(PartTableMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title);
+        super(menu, inventory, title, 176, 166 + EquipmentSlots.HEIGHT);
     }
 
-    private final Button[] patterns = new Button[Kind.values().length];
+    private ChoiceGrid<Kind> patterns;
 
     @Override protected void init() {
         super.init();
-        for(Kind kind : Kind.values()) {
-            int index = kind.ordinal();
-            Button button = Button.builder(ModParts.pattern(kind).getHoverName(), b -> {
-                if(menu.clickMenuButton(minecraft.player, index)) {
-                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
-                }
-            }).bounds(leftPos - 83 + index % 4 * 20, topPos + 4 + index / 4 * 20, 18, 18)
-                .build((builder) -> new Button(builder) {
-                    @Override protected void extractContents(GuiGraphicsExtractor graphics, int x, int y, float tick) {
-                        StationArt.choice(graphics, getX(), getY(), menu.selection() == index, isHoveredOrFocused(), true);
-                        graphics.item(ModParts.pattern(kind), getX() + 1, getY() + 1);
-                    }
-                });
-            button.setTooltip(Tooltip.create(button.getMessage()));
-            button.visible = menu.stencil || menu.hasBlankPattern() || menu.hasStoredPattern(kind);
-            patterns[index] = addRenderableWidget(button);
-        }
+        int width = Math.min(92, leftPos);
+        var entries = java.util.Arrays.stream(Kind.values())
+            .map(kind -> ChoiceGrid.Entry.item(kind, ModParts.pattern(kind))).toList();
+        patterns = addRenderableWidget(new ChoiceGrid<>(leftPos - width, topPos, width, 4, 8, entries,
+            () -> menu.selection() < 0 ? null : Kind.values()[menu.selection()], kind -> {
+                int id = kind.ordinal();
+                if (menu.clickMenuButton(minecraft.player, id))
+                    minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+            }, MsfWidgets.GRID_SKIN));
+        updatePatterns();
     }
 
     @Override protected void containerTick() {
         super.containerTick();
-        int visible = 0;
-        for(Kind kind : Kind.values()) {
-            Button button = patterns[kind.ordinal()];
-            if(button != null) {
-                button.visible = menu.stencil || menu.hasBlankPattern() || menu.hasStoredPattern(kind);
-                if(button.visible) {
-                    button.setPosition(leftPos-83+visible%4*20, topPos+4+visible/4*20);
-                    visible++;
-                }
-                button.active = menu.stencil || menu.hasBlankPattern() || !menu.getSlot(0).hasItem();
-            }
-        }
+        updatePatterns();
+    }
+
+    private void updatePatterns() {
+        boolean showAll = menu.stencil || menu.hasBlankPattern();
+        patterns.filter(kind -> showAll || menu.hasStoredPattern(kind), showAll || !menu.getSlot(0).hasItem());
+    }
+
+    @Override public boolean keyPressed(KeyEvent event) {
+        return patterns.startNavigation(this, event) || super.keyPressed(event);
+    }
+
+    @Override public boolean mouseScrolled(double x, double y, double sx, double sy) {
+        return patterns.mouseScrolled(x, y, sx, sy) || super.mouseScrolled(x, y, sx, sy);
+    }
+
+    @Override protected boolean hasClickedOutside(double x, double y, int left, int top) {
+        return !isHovering(-patterns.getWidth(), 0, patterns.getWidth(), patterns.getHeight(), x, y)
+            && super.hasClickedOutside(x, y, left, top);
     }
 
     @Override public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
@@ -63,49 +65,55 @@ public final class PartTableScreen extends AbstractContainerScreen<PartTableMenu
     @Override public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
         StationArt.tabs(graphics, leftPos + 4, topPos - 20, menu.stationTabs(), menu.stencil ? 0 : 1, mouseX, mouseY);
-        StationArt.draw(graphics, menu.stencil ? "stenciltable" : "partbuilder", leftPos, topPos, 0, 0, 176, 166);
-        graphics.textWithWordWrap(font, hint(), leftPos + 8, topPos + 16, 162, 0xFF404040, false);
-        if(!menu.stencil) {
-            Kind kind = menu.activePattern();
-            var cut = kind == null ? null : PartProduction.cut(minecraft.level.registryAccess(), kind, menu.getSlot(1).getItem());
-            if(cut != null && cut.offcuts() > 0) {
-                var offcuts = cut.offcutStack();
-                graphics.item(offcuts, leftPos + 132, topPos + 35);
-                graphics.text(font, Integer.toString(cut.offcuts()), leftPos + 138, topPos + 45, 0xFFFFFFFF, true);
-                if(isHovering(132, 35, 16, 16, mouseX, mouseY)) {
-                    graphics.setTooltipForNextFrame(font, offcuts, mouseX, mouseY);
-                }
-            }
+        StationArt.panel(graphics, menu, leftPos, topPos, 0, imageHeight);
+        int result = menu.stencil ? 1 : 2;
+        StationArt.slots(graphics, menu, leftPos, topPos, 0, result);
+        StationArt.result(graphics, menu.getSlot(result), leftPos, topPos);
+        MsfWidgets.inset(graphics, leftPos + 6, topPos + 50, 164, 19);
+        var kind = menu.stencil ? null : menu.activePattern();
+        var cut = kind == null ? null : PartProduction.cut(minecraft.level.registryAccess(), kind, menu.getSlot(1).getItem());
+        var hint = hint(kind, cut);
+        boolean clipped = font.width(hint) > 151;
+        var text = clipped ? font.plainSubstrByWidth(hint.getString(), 151 - font.width("...")) + "..." : hint.getString();
+        graphics.text(font, text, leftPos + 88 - font.width(text) / 2, topPos + 56, 0xFFFFE3A2, false);
+        if (clipped && isHovering(6, 50, 164, 19, mouseX, mouseY))
+            graphics.setTooltipForNextFrame(hint, mouseX, mouseY);
+        if (cut != null && cut.offcuts() > 0) {
+            var offcuts = cut.offcutStack();
+            MsfWidgets.region(graphics, GuiSprites.SLOT, leftPos + 131, topPos + 24);
+            graphics.item(offcuts, leftPos + 132, topPos + 25);
+            graphics.itemDecorations(font, offcuts, leftPos + 132, topPos + 25);
+            if (isHovering(132, 25, 16, 16, mouseX, mouseY))
+                graphics.setTooltipForNextFrame(font, offcuts, mouseX, mouseY);
         }
     }
 
     @Override protected void extractLabels(GuiGraphicsExtractor g, int x, int y) {
-        g.text(font, title, 8, 6, 0xFF404040, false);
+        g.text(font, title, 8, 6, StationArt.INK, false);
+        g.text(font, playerInventoryTitle, 8, 73, StationArt.INK, false);
     }
 
     public java.util.List<net.minecraft.client.renderer.Rect2i> jeiExtraAreas() {
-        return java.util.List.of(new net.minecraft.client.renderer.Rect2i(leftPos-85,topPos,85,166),
+        return java.util.List.of(new net.minecraft.client.renderer.Rect2i(leftPos - patterns.getWidth(), topPos, patterns.getWidth(), patterns.getHeight()),
                 new net.minecraft.client.renderer.Rect2i(leftPos,topPos-21,176,21));
     }
 
-    private Component hint() {
+    private Component hint(Kind kind, PartProduction.Cut cut) {
         if(menu.stencil) {
             if(!menu.getSlot(0).hasItem()) return Component.translatable("gui.masterforge.stencil.blank");
             return menu.selection() < 0 ? Component.translatable("gui.masterforge.stencil.choose")
                 : ModParts.pattern(Kind.values()[menu.selection()]).getHoverName();
         }
-        Kind kind = menu.activePattern();
-        if(kind == null) return Component.translatable("gui.masterforge.builder.help");
-        var material = menu.getSlot(1).getItem();
-        var stock = PartProduction.stock(minecraft.level.registryAccess(), kind, material);
-        if(stock == null) return Component.translatable("gui.masterforge.builder.material_slot");
-        int cost = PartProduction.count(kind, stock);
-        int count = material.getCount();
-        var cut = PartProduction.cut(minecraft.level.registryAccess(), kind, material);
-        if(cut != null && cut.offcuts() > 0) {
-            return Component.translatable("gui.masterforge.builder.offcut", cost, cut.offcuts());
+        if(kind == null) return Component.translatable(menu.hasBlankPattern() || patterns.getHeight() > 0
+            ? "gui.masterforge.stencil.choose" : "gui.masterforge.builder.help");
+        if (cut == null) {
+            var stock = PartProduction.stock(minecraft.level.registryAccess(), kind, menu.getSlot(1).getItem());
+            return stock == null ? Component.translatable("gui.masterforge.builder.material_slot")
+                : Component.translatable("gui.masterforge.builder.need", PartProduction.count(kind, stock));
         }
-        return count < cost ? Component.translatable("gui.masterforge.builder.need", cost)
-            : Component.translatable("gui.masterforge.builder.cost", cost);
+        if (cut.offcuts() > 0)
+            return Component.translatable("gui.masterforge.builder.offcut", cut.consumed(), cut.offcuts());
+        return Component.translatable(menu.hasBlankPattern() ? "gui.masterforge.builder.blank_cost"
+            : "gui.masterforge.builder.cost", cut.consumed());
     }
 }

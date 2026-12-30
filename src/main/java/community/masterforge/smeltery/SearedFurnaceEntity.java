@@ -231,6 +231,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
         super.saveAdditional(out);
         out.putInt("burn", burn);
         out.putInt("burn_length", burnLength);
+        out.putInt("heat_scale", HEAT_SCALE);
         var entries = out.childrenList("items");
         for(int slot = occupied.nextSetBit(0); slot >= 0; slot = occupied.nextSetBit(slot + 1)) {
             var stack = inventory.getItem(slot);
@@ -250,6 +251,7 @@ public final class SearedFurnaceEntity extends BlockEntity {
         }
         burnLength = Math.clamp(in.getIntOr("burn_length", BURN_PULSES), 1, SmelteryFuel.MAX_DURATION / 4);
         burn = Math.clamp(in.getIntOr("burn", 0), 0, burnLength);
+        int savedHeatScale = in.getIntOr("heat_scale", 1) == HEAT_SCALE ? HEAT_SCALE : 1;
         for(var entry : in.childrenListOrEmpty("items")) {
             int slot = entry.getIntOr("slot", -1);
             if(slot < 0 || slot >= inventory.getContainerSize()) continue;
@@ -257,7 +259,8 @@ public final class SearedFurnaceEntity extends BlockEntity {
             if(stack.isEmpty()) continue;
             inventory.setItem(slot, stack);
             heatingCount[slot] = stack.getCount();
-            heat[slot] = Math.clamp(entry.getIntOr("heat", 0), 0, MAX_SAVED_HEAT);
+            heat[slot] = Math.clamp(entry.getIntOr("heat", 0), 0, MAX_SAVED_HEAT * savedHeatScale / HEAT_SCALE)
+                * HEAT_SCALE / savedHeatScale;
             cooked.set(slot, entry.getBooleanOr("cooked", false));
         }
     }

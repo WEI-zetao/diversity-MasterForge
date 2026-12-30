@@ -4,6 +4,7 @@ import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import community.masterforge.tool.Material;
+import community.masterforge.tool.TraitLevels;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolPartItem;
 import net.aquiferic.diversitycore.util.Chroma;
@@ -52,14 +53,14 @@ record ToolMaterialTint(int layer, int mask, int zone, int shade) implements Ite
                 if (shade == 1 && ArmoryVisuals.DAMAGE.get() && stack.isDamaged()) {
                     color = Chroma.mix(color, finish.shadow(), stack.getDamageValue() / (double) stack.getMaxDamage());
                 }
-                if (shade == 4 && ArmoryVisuals.GLOW.get() && ToolModifiers.of(stack).points(ToolModifiers.Upgrade.GLOWING) > 0) {
+                if (shade == 4 && ArmoryVisuals.GLOW.get() && TraitLevels.of(stack).points(ToolModifiers.Upgrade.GLOWING) > 0) {
                     color = Chroma.mix(color, 0xffd875, 0.65);
                 }
             }
             return ArmoryVisuals.surface(finish, color, tone, tick);
         }
         if (ArmoryVisuals.classic()) {
-            if (mask < 0 || !ArmoryVisuals.TEXTURES.get()) return 0xff000000 | material.color;
+            if (mask < 0 || !ArmoryVisuals.TEXTURES.get()) return 0xff000000 | material.color();
             int base = ArmoryVisuals.classicShade(finish, mask, tick);
             return 0xff000000 | ArmoryInlays.apply(stack, zone, mask, base, tick);
         }

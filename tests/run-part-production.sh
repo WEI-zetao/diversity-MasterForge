@@ -13,35 +13,24 @@ fixture="$scratch/world/datapacks/fuel-check"
 mkdir -p "$fixture/data/masterforge_test/recipe" "$fixture/data/masterforge_test/masterforge/tool_material"
 printf '%s\n' '{"pack":{"min_format":121,"max_format":121,"description":"Fuel regression fixture"}}' > "$fixture/pack.mcmeta"
 cp -R tests/production-resources/data/masterforge_test/. "$fixture/data/masterforge_test/"
+cp -R tests/production-resources/production_fixture/data/. "$fixture/data/"
 printf 'Test log: %s\n' "$log"
 ./gradlew runServer --offline --no-daemon -I tests/part-production.init.gradle \
   -Dmasterforge.smoke.dir="$scratch" -Dmasterforge.soak.rounds="$soak_rounds" > "$log" 2>&1 || { tail -75 "$log"; exit 1; }
-rg 'RANGED_CHECK_PASSED' "$log"
-rg 'GADGET_CHECK_PASSED' "$log"
-rg 'RACK_CHECK_PASSED' "$log"
-rg 'WOOD_TRANSPORT_CHECK_PASSED' "$log"
-rg 'FANCY_FRAME_CHECK_PASSED' "$log"
-rg 'SPAGHETTI_CHECK_PASSED' "$log"
-rg 'SLIME_CHANNEL_CHECK_PASSED' "$log"
-rg 'METAL_FORMS_CHECK_PASSED' "$log"
-rg 'FORGE_BASES_CHECK_PASSED' "$log"
-rg 'ADVANCED_TOOL_CHECK_PASSED' "$log"
-rg 'MELEE_TOOLS_CHECK_PASSED' "$log"
-rg 'FORGE_CHECK_PASSED' "$log"
-rg "CRAFTING_STATION_CHECK_PASSED" "$log"
-rg 'MODIFIER_CHECK_PASSED' "$log"
-rg "SEARED_FURNACE_CHECK_PASSED" "$log"
-rg "TINKER_TANK_CHECK_PASSED" "$log"
-rg "FOUNDRY_ROUTE_CHECK_PASSED" "$log"
-rg "MOLTEN_TRANSFER_CHECK_PASSED" "$log"
-rg 'SEARED_GLASS_CHECK_PASSED' "$log"
-rg 'SEARED_MASONRY_CHECK_PASSED' "$log"
-rg 'NETHER_METALS_CHECK_PASSED' "$log"
-rg "NONMETAL_CASTING_CHECK_PASSED" "$log"
-rg 'CASTING_CHECK_PASSED' "$log"
-rg "MAXIMUM_SMELTERY_CHECK_PASSED" "$log"
-rg 'PART_PRODUCTION_CHECK_PASSED' "$log"
+# A crashed server can still return a successful Gradle exit code.
+if grep -E 'java.lang.AssertionError|Encountered an unexpected exception' "$log"; then
+  exit 1
+fi
+for suite in MATERIAL_BALANCE MATERIAL_UPGRADES EMBOSSMENT SLIME_ISLAND \
+  GADGET RACK WOOD_TRANSPORT FANCY_FRAME SPAGHETTI SLIME_CHANNEL METAL_FORMS \
+  CASTING_INTERACTIONS FORGE_BASES ADVANCED_TOOL MELEE_TOOLS FORGE CRAFTING_STATION \
+  RANGED MATERIAL_PARTS MODIFIER_PACK UPGRADE_TRAITS MODIFIER MOLTEN_TRANSFER \
+  SEARED_GLASS SEARED_MASONRY NETHER_METALS FRACTIONAL_ALLOYS CASTING MOLTEN_BUCKETS \
+  NONMETAL_CASTING SEARED_FURNACE TINKER_TANK FOUNDRY_ROUTE MAXIMUM_SMELTERY PART_PRODUCTION
+do
+  grep -w "${suite}_CHECK_PASSED" "$log" || { echo "Missing check: $suite" >&2; exit 1; }
+done
 
 if [ "$soak_rounds" -gt 0 ]; then
-  rg "FOUNDRY_SOAK_PASSED: $soak_rounds " "$log"
+  grep -F "FOUNDRY_SOAK_PASSED: $soak_rounds " "$log"
 fi

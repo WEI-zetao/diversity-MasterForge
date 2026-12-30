@@ -1,0 +1,20 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:emerald",
+  "targets": [
+    "#masterforge:modifiable/tools",
+    "#masterforge:modifiable/armor"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:gems/emerald"
+      ],
+      "points": 1
+    }
+  ]
+}

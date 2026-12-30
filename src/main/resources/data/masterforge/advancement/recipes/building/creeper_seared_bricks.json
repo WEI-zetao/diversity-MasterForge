@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "masterforge:triangular_seared_bricks"
+            "items": "#masterforge:seared_masonry"
           }
         ]
       }

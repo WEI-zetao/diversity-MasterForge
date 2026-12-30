@@ -1,6 +1,6 @@
 package community.masterforge.registry;
 
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.Item;

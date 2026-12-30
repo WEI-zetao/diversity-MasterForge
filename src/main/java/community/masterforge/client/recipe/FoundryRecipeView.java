@@ -36,6 +36,10 @@ public final class FoundryRecipeView {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void recipes(RecipesReceivedEvent event) {
+        var connection = net.minecraft.client.Minecraft.getInstance().getConnection();
+        community.masterforge.tool.Material.clientRegistries(connection == null ? null : connection.registryAccess());
+        community.masterforge.tool.ModifierRecipe.sync(event.getRecipeMap());
+        community.masterforge.client.screen.UpgradeCatalog.invalidate();
         alloys = List.copyOf(event.getRecipeMap().byType(ModRecipes.ALLOY.type().get()));
         melting = List.copyOf(event.getRecipeMap().byType(ModRecipes.MELTING.type().get()));
         drying = List.copyOf(event.getRecipeMap().byType(ModRecipes.DRYING.type().get()));
@@ -45,6 +49,9 @@ public final class FoundryRecipeView {
 
     @SubscribeEvent
     public static void disconnect(ClientPlayerNetworkEvent.LoggingOut event) {
+        community.masterforge.tool.Material.clientRegistries(null);
+        community.masterforge.tool.ModifierRecipe.sync(null);
+        community.masterforge.client.screen.UpgradeCatalog.invalidate();
         alloys = List.of();
         melting = List.of();
         drying = List.of();

@@ -1,21 +1,91 @@
 {
   "ingredient": "#c:ingots/energized_electrum",
   "base": "iron",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
   "color": 16758824,
-  "head_durability": 480,
+  "head_durability": 225,
   "speed": 8,
-  "attack": 4,
-  "handle_multiplier": 1.1,
-  "handle_durability": 50,
-  "extra_durability": 75,
+  "attack": 3.5,
+  "handle_multiplier": 0.65,
   "cast_only": true,
   "traits": [
     {
       "id": "masterforge:energy_capacity",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 1
+    },
+    {
+      "id": "masterforge:energy_capacity",
+      "parts": [
+        "masterforge:primary"
+      ],
+      "level": 2
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0.15,
+    "handle_mining_speed": 0.15,
+    "draw_speed": -0.25,
+    "velocity": 0.1,
+    "limb_accuracy": 0.1,
+    "limb_damage": 0,
+    "grip_durability": -0.35,
+    "grip_accuracy": 0.2,
+    "grip_damage": 1.5,
+    "core_durability": [
+      112,
+      182,
+      168,
+      140
+    ],
+    "core_armor": [
+      2,
+      4,
+      3,
+      1
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 28,
+    "plating_armor": 0,
+    "plating_toughness": 0,
+    "trim_durability": 14,
+    "trim_knockback_resistance": 0
+  }
 }

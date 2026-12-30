@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:frost_walker",
+  "targets": [
+    "#masterforge:modifiable/feet"
+  ],
+  "max_level": 2,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/frost_walker/packed_ice"
+      ],
+      "points": 1
+    }
+  ]
+}

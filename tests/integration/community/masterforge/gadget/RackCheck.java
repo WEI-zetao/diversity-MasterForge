@@ -1,6 +1,8 @@
 package community.masterforge.gadget;
 
 import community.masterforge.registry.ModBlocks;
+import community.masterforge.registry.ModRecipes;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -33,13 +35,17 @@ public final class RackCheck {
             tx.commit();
         }
         check(state.getAnalogOutputSignal(level, pos, Direction.NORTH) == 0, "comparator triggered on input");
-        for(int i = 0; i < 1200; i++) RackEntity.tick(level, pos, state, rack);
+        var input = new SingleRecipeInput(Items.WET_SPONGE.getDefaultInstance());
+        int ticks = level.getServer().getRecipeManager().getRecipeFor(ModRecipes.DRYING.type().get(), input, level)
+            .orElseThrow().value().ticks();
+        int halfway = ticks / 2;
+        for(int i = 0; i < halfway; i++) RackEntity.tick(level, pos, state, rack);
         var tag = rack.saveWithoutMetadata(level.registryAccess());
         level.removeBlockEntity(pos);
         rack = new RackEntity(pos, state);
         rack.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag));
         level.setBlockEntity(rack);
-        for(int i = 0; i < 1199; i++) RackEntity.tick(level, pos, state, rack);
+        for(int i = 0; i < ticks - halfway - 1; i++) RackEntity.tick(level, pos, state, rack);
         check(rack.displayedItem().is(Items.WET_SPONGE) && !rack.outputReady(), "reloaded rack completed before the configured time");
         RackEntity.tick(level, pos, state, rack);
         var sponge = Items.SPONGE;

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "masterforge:pickaxe",
+    "masterforge:axe",
+    "masterforge:shovel",
+    "masterforge:hammer",
+    "masterforge:excavator",
+    "masterforge:lumberaxe",
+    "masterforge:kama",
+    "masterforge:scythe",
+    "masterforge:mattock"
+  ]
+}

@@ -16,7 +16,7 @@ import net.minecraft.world.entity.monster.cubemob.Slime;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.tags.FluidTags;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -53,10 +53,11 @@ public final class SlimeIslandSpawns {
         BlockPos below = pos.below();
         var ground = level.getBlockState(below);
         if (type == ModEntities.TERRACUBE.get()) {
-            if (level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(below).is(FluidTags.WATER)) {
-                return true;
-            }
-            return level.getFluidState(pos).isEmpty() && ground.isValidSpawn(level, below, type)
+            var world = level.getLevel();
+            return world.dimension() == Level.OVERWORLD && level.getFluidState(pos).isEmpty()
+                && ground.isValidSpawn(level, below, type)
+                && world.structureManager().getStructureAt(pos,
+                    world.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ClayIslandStructure.KEY).value()).isValid()
                 && Monster.isDarkEnoughToSpawn(level, pos, random);
         }
         boolean end = level.getLevel().dimension() == Level.END;

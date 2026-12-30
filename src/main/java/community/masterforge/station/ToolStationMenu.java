@@ -21,6 +21,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import java.util.ArrayList;
 
 public final class ToolStationMenu extends AbstractContainerMenu {
+    private final EquipmentSlots equipment;
     private final net.minecraft.world.inventory.DataSlot stationTabs = net.minecraft.world.inventory.DataSlot.standalone();
     public int stationTabs() { return stationTabs.get(); }
 
@@ -35,26 +36,10 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     private int[][] positions() {
         if (armorForge) return new int[][] {{41,38},{15,38},{67,38},{41,61}};
         if(mode() == 0) return REPAIR_POSITIONS;
-        if (armorMode()) return new int[][] {{34,23},{16,50},{52,50}};
-        return switch(ToolType.values()[mode() - 1]) {
-            case PICKAXE -> new int[][] {{15,60},{53,22},{33,42}};
-            case AXE, KAMA, MATTOCK -> new int[][] {{22,53},{31,22},{51,34}};
-            case SHOVEL -> new int[][] {{33,42},{51,24},{13,62}};
-            case SWORD -> new int[][] {{12,62},{48,26},{30,44}};
-            case KATANA -> new int[][] {{14,58},{52,22},{36,36},{51,58}};
-            case RAPIER -> new int[][] {{52,62},{18,26},{32,44}};
-            case HAMMER -> new int[][] {{21,52},{44,29},{57,48},{25,16}};
-            case EXCAVATOR -> new int[][] {{25,46},{45,26},{25,26},{7,62}};
-            case LUMBERAXE -> new int[][] {{32,46},{33,22},{53,38},{13,62}};
-            case CLEAVER -> new int[][] {{9,64},{25,36},{47,30},{33,58}};
-            case SCYTHE -> new int[][] {{17,54},{36,19},{56,29},{37,47}};
-            case BATTLE_SIGN -> new int[][] {{27,60},{27,34}};
-            case FRY_PAN -> new int[][] {{12,62},{34,36}};
-            case SHORTBOW -> new int[][] {{30,21},{30,63},{54,42},{30,42}};
-            case CROSSBOW -> new int[][] {{33,62},{33,22},{16,42},{52,42}};
-            case ARROW -> new int[][] {{33,42},{53,22},{13,62}};
-            case SHURIKEN -> new int[][] {{28,24},{48,24},{28,44},{48,44}};
-        };
+        var parts = armorMode() ? ModularArmor.item(mode() - FIRST_ARMOR_MODE).definition().parts()
+            : ToolType.values()[mode() - 1].definition().parts();
+        return parts.stream()
+            .map(part -> new int[] {part.x(), part.y()}).toArray(int[][]::new);
     }
 
     public void setToolName(String value) {
@@ -116,6 +101,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
             }
         });
         addStandardInventorySlots(inventory, 8, 92);
+        equipment = new EquipmentSlots(inventory, getSlot(inputCount() + 1), this::addSlot);
     }
 
     public int mode() { return mode.get(); }
@@ -123,28 +109,29 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     public static final int LAST_ARMOR_MODE = FIRST_ARMOR_MODE + 3;
     public boolean armorMode() { return mode() >= FIRST_ARMOR_MODE; }
     public static ItemStack armorIcon(int mode) {
-        return switch (mode - FIRST_ARMOR_MODE) {
-            case 0 -> ModItems.FORGED_HELMET.get().getDefaultInstance();
-            case 1 -> ModItems.FORGED_CHESTPLATE.get().getDefaultInstance();
-            case 2 -> ModItems.FORGED_LEGGINGS.get().getDefaultInstance();
-            case 3 -> ModItems.FORGED_BOOTS.get().getDefaultInstance();
-            default -> ItemStack.EMPTY;
-        };
+        return mode < FIRST_ARMOR_MODE || mode > LAST_ARMOR_MODE ? ItemStack.EMPTY
+            : ModularArmor.item(mode - FIRST_ARMOR_MODE).getDefaultInstance();
     }
     public int inputCount() { return input.getContainerSize(); }
-    public int visibleInputCount() { return mode() == 0 ? inputCount() : armorMode() ? ModularArmor.PARTS.size() : ToolType.values()[mode() - 1].parts.size(); }
+    public int visibleInputCount() { return mode() == 0 ? inputCount() : armorMode() ? ModularArmor.parts(mode() - FIRST_ARMOR_MODE).size() : ToolType.values()[mode() - 1].parts().size(); }
     public boolean forge() { return forge; }
     public boolean armorForge() { return armorForge; }
 
     public int activeTab() { return forge ? StationTabs.TOOL_FORGE : StationTabs.TOOL_STATION; }
+
+    public boolean supportsMode(int id) {
+        if (id < 0 || id > LAST_ARMOR_MODE) return false;
+        if (id == 0 || forge) return true;
+        return id >= FIRST_ARMOR_MODE ? !ModularArmor.item(id - FIRST_ARMOR_MODE).definition().requiresForge()
+            : !ToolType.values()[id - 1].requiresForge();
+    }
 
     @Override public boolean clickMenuButton(Player player, int id) {
         if (armorForge) return false;
         if(id >= StationTabs.FIRST_BUTTON) {
             return stillValid(player) && StationTabs.open(access, player, id - StationTabs.FIRST_BUTTON);
         }
-        if(id < 0 || id > LAST_ARMOR_MODE || !stillValid(player)) return false;
-        if(id != 0 && id < FIRST_ARMOR_MODE && !forge && ToolType.values()[id - 1].requiresForge()) return false;
+        if (!supportsMode(id) || !stillValid(player)) return false;
         mode.set(id);
         positionParts();
         slotsChanged(input);
@@ -180,11 +167,13 @@ public final class ToolStationMenu extends AbstractContainerMenu {
         if (!shielded.isEmpty()) return named(shielded);
         if (armorForge || contents.stream().anyMatch(stack -> stack.getItem() instanceof ModularArmor)) {
             var armor = ModularArmor.assemble(crafting);
-            if (!armor.isEmpty()) return named(armor);
+            if (!armor.isEmpty()) {
+                if (!armorForge && !forge && ((ModularArmor) armor.getItem()).definition().requiresForge()) return ItemStack.EMPTY;
+                return named(armor);
+            }
             var armorUpgrade = ModularArmor.applyArmorUpgrade(crafting, message -> slotWarning = message);
             if (!armorUpgrade.isEmpty()) return named(armorUpgrade);
-            var upgradedArmor = ModularArmor.applySoulbound(crafting);
-            return named(upgradedArmor.isEmpty() ? ModularArmor.repair(crafting) : upgradedArmor);
+            return named(ModularArmor.repair(crafting));
         }
         if (forge) {
             if (net.neoforged.fml.ModList.get().isLoaded("ae2")) {
@@ -215,7 +204,7 @@ public final class ToolStationMenu extends AbstractContainerMenu {
                 || tool.getOrDefault(ModDataComponents.BROKEN.get(), false)
                 || !reagent.is(net.minecraft.world.item.Items.SLIME_BALL)) return ItemStack.EMPTY;
         int shield = tool.getOrDefault(ModDataComponents.OVERSLIME.get(), 0);
-        int capacity = tool.get(ModDataComponents.COMPOSITION.get()).overslimeCapacity();
+        int capacity = community.masterforge.tool.TraitLevels.of(tool).overslimeCapacity();
         if (shield >= capacity) return ItemStack.EMPTY;
         var result = tool.copyWithCount(1);
         result.set(ModDataComponents.OVERSLIME.get(), Math.min(capacity, shield + 10));
@@ -248,14 +237,16 @@ public final class ToolStationMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
+        var gearMove = equipment.quickMove(player, getSlot(index), this::moveItemStackTo);
+        if (gearMove != null) return gearMove;
         Slot slot = slots.get(index);
         if(!slot.isActive() || !slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if(index == inputCount()) {
-            if(!moveItemStackTo(stack, inputCount() + 1, slots.size(), true)) return ItemStack.EMPTY;
+            if(!moveItemStackTo(stack, inputCount() + 1, equipment.inventoryEnd(), true)) return ItemStack.EMPTY;
         } else if(index < inputCount()) {
-            if(!moveItemStackTo(stack, inputCount() + 1, slots.size(), false)) return ItemStack.EMPTY;
+            if(!moveItemStackTo(stack, inputCount() + 1, equipment.inventoryEnd(), false)) return ItemStack.EMPTY;
         } else {
             boolean gear = stack.getItem() instanceof community.masterforge.tool.ModularTool || stack.getItem() instanceof ModularArmor;
             if (mode() == 0 && gear) {

@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModItems;
 import community.masterforge.registry.ModParts;
@@ -54,16 +55,22 @@ public final class PublicBetaCheck {
         }
 
         check(table.place(ModParts.cast(Kind.HEAD)), "reusable cast placement");
-        furnace.input().setItem(0, Items.IRON_INGOT.getDefaultInstance().copyWithCount(2));
-        for(int i = 0; i < 2000 && furnace.amountMb(Metal.IRON) < 180; i++) furnace.tickStructure(level, controller);
-        check(furnace.amountMb(Metal.IRON) == 180 && furnace.input().getItem(0).isEmpty(), "two iron ingots did not produce exactly 180 mB");
+        var iron = Items.IRON_INGOT.getDefaultInstance();
+        var melting = RecipeValues.melting(level, iron);
+        int cost = PartProduction.castingVolume(Kind.HEAD);
+        int count = Math.ceilDiv(cost, melting.result().amount());
+        int total = count * melting.result().amount();
+        int timeout = count * (1 + melting.heatingTicks(melting.requiredTemperature(level.registryAccess())));
+        furnace.input().setItem(0, iron.copyWithCount(count));
+        for(int i = 0; i < timeout && furnace.amountMb(Metal.IRON) < total; i++) furnace.tickStructure(level, controller);
+        check(furnace.amountMb(Metal.IRON) == total && furnace.input().getItem(0).isEmpty(), "wrong iron yield");
         check(faucet.toggle(level), "formed drain did not start the faucet");
-        for(int i = 0; i < 80 && !faucet.visibleFluid().isEmpty(); i++) {
+        for(int i = 0; i <= Math.ceilDiv(cost, FaucetEntity.FLOW_PER_TICK) && !faucet.visibleFluid().isEmpty(); i++) {
             faucet.tick(level);
             table.tick();
         }
-        check(furnace.amountMb(Metal.IRON) == 0, "casting did not consume exactly two ingots");
-        for(int i = 0; i < 150 && table.cooling() > 0; i++) table.tick();
+        check(furnace.amountMb(Metal.IRON) == total - cost, "wrong head casting cost");
+        for(int i = table.cooling(); i > 0; i--) table.tick();
         var head = table.take();
         check(head.is(ModParts.part(Material.IRON, Kind.HEAD).getItem()), "cast head missing");
         check(table.take().is(ModParts.cast(Kind.HEAD).getItem()), "reusable cast was lost");
@@ -91,9 +98,10 @@ public final class PublicBetaCheck {
         station.clicked(result, 0, ContainerInput.PICKUP, player);
         var upgraded = station.getCarried();
         check(upgraded.getMaxDamage() == durability + 2500
-            && ToolModifiers.of(upgraded).points(ToolModifiers.Upgrade.DIAMOND) == 1
+            && ToolModifiers.of(upgraded).points(ToolModifiers.Upgrade.DIAMOND)
+                == community.masterforge.tool.ModifierValues.modifierPoints(ToolModifiers.Upgrade.DIAMOND, Items.DIAMOND)
             && station.getSlot(1).getItem().isEmpty(), "upgrade result or deduction failed");
-        System.out.println("PUBLIC_BETA_CHAIN_PASSED: two ingots, faucet, reusable cast, assembly and diamond upgrade");
+        System.out.println("PUBLIC_BETA_CHAIN_PASSED: iron melting, faucet, reusable cast, assembly and diamond upgrade");
     }
 
     private static void check(boolean value, String reason) {

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"masterforge:item/armory/forged_chestplate_broken_0","layer1":"masterforge:item/armory/forged_chestplate_broken_1","layer2":"masterforge:item/armory/forged_chestplate_broken_2"}}
+{"parent":"minecraft:item/generated","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/chestplate/broken_core","layer1":"masterforge:item/chestplate/plate","layer2":"masterforge:item/chestplate/trim"}}

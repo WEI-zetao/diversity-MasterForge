@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:seared_tiles",
+  "result": {
+    "id": "masterforge:seared_tile_slab",
+    "count": 2
+  }
+}

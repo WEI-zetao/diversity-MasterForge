@@ -1,6 +1,9 @@
 {
   "type": "masterforge:melting",
-  "ingredient": "masterforge:seared_bricks",
+  "ingredient": [
+    "masterforge:seared_bricks",
+    "masterforge:seared_stone"
+  ],
   "result": {
     "id": "masterforge:molten_seared_stone",
     "amount": 1000

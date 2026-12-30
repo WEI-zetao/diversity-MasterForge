@@ -20,32 +20,46 @@ public final class SearedMasonry {
     static final TagKey<Block> FULL_BLOCKS = TagKey.create(Registries.BLOCK,
         Identifier.fromNamespaceAndPath("masterforge", "seared_masonry"));
 
+    public final DeferredItem<BlockItem> stone;
     private final List<DeferredItem<BlockItem>> variants = new ArrayList<>();
 
     public SearedMasonry(DeferredRegister.Blocks blocks, DeferredRegister.Items items, DeferredBlock<Block> bricks) {
-        add(blocks, items, "seared_stone");
+        // TEXTURE_REWORK[masterforge:seared_stone], TEXTURE_REWORK[masterforge:seared_stone_slab], TEXTURE_REWORK[masterforge:seared_stone_stairs]: revise the shared surface.
+        stone = add(blocks, items, "seared_stone");
+        // TEXTURE_REWORK[masterforge:seared_cobblestone], TEXTURE_REWORK[masterforge:seared_cobblestone_slab], TEXTURE_REWORK[masterforge:seared_cobblestone_stairs]: revise the shared surface.
         add(blocks, items, "seared_cobblestone");
+        // TEXTURE_REWORK[masterforge:seared_paver], TEXTURE_REWORK[masterforge:seared_paver_slab], TEXTURE_REWORK[masterforge:seared_paver_stairs]: revise the shared surface.
         add(blocks, items, "seared_paver");
+        // TEXTURE_REWORK[masterforge:seared_brick_slab], TEXTURE_REWORK[masterforge:seared_brick_stairs]: revise together with seared_bricks.
         addShapes(blocks, items, "seared_brick", bricks);
+        // TEXTURE_REWORK[masterforge:cracked_seared_bricks], TEXTURE_REWORK[masterforge:cracked_seared_brick_slab], TEXTURE_REWORK[masterforge:cracked_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "cracked_seared_bricks", "cracked_seared_brick");
+        // TEXTURE_REWORK[masterforge:smooth_seared_bricks], TEXTURE_REWORK[masterforge:smooth_seared_brick_slab], TEXTURE_REWORK[masterforge:smooth_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "smooth_seared_bricks", "smooth_seared_brick");
+        // TEXTURE_REWORK[masterforge:chiseled_seared_bricks], TEXTURE_REWORK[masterforge:chiseled_seared_brick_slab], TEXTURE_REWORK[masterforge:chiseled_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "chiseled_seared_bricks", "chiseled_seared_brick");
+        // TEXTURE_REWORK[masterforge:seared_road], TEXTURE_REWORK[masterforge:seared_road_slab], TEXTURE_REWORK[masterforge:seared_road_stairs]: revise the shared surface.
         add(blocks, items, "seared_road");
+        // TEXTURE_REWORK[masterforge:creeper_seared_bricks], TEXTURE_REWORK[masterforge:creeper_seared_brick_slab], TEXTURE_REWORK[masterforge:creeper_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "creeper_seared_bricks", "creeper_seared_brick");
+        // TEXTURE_REWORK[masterforge:triangular_seared_bricks], TEXTURE_REWORK[masterforge:triangular_seared_brick_slab], TEXTURE_REWORK[masterforge:triangular_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "triangular_seared_bricks", "triangular_seared_brick");
+        // TEXTURE_REWORK[masterforge:small_seared_bricks], TEXTURE_REWORK[masterforge:small_seared_brick_slab], TEXTURE_REWORK[masterforge:small_seared_brick_stairs]: revise the shared surface.
         add(blocks, items, "small_seared_bricks", "small_seared_brick");
+        // TEXTURE_REWORK[masterforge:seared_tiles], TEXTURE_REWORK[masterforge:seared_tile_slab], TEXTURE_REWORK[masterforge:seared_tile_stairs]: revise the shared surface.
         add(blocks, items, "seared_tiles", "seared_tile");
     }
 
-    private void add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id) {
-        add(blocks, items, id, id);
+    private DeferredItem<BlockItem> add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id) {
+        return add(blocks, items, id, id);
     }
 
-    private void add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id, String shapeId) {
+    private DeferredItem<BlockItem> add(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id, String shapeId) {
         var cube = blocks.registerSimpleBlock(id, SearedMasonry::properties);
         var item = items.registerSimpleBlockItem(id, cube);
         variants.add(item);
         addShapes(blocks, items, shapeId, cube);
+        return item;
     }
 
     private void addShapes(DeferredRegister.Blocks blocks, DeferredRegister.Items items, String id,

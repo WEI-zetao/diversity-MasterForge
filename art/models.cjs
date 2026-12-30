@@ -52,7 +52,7 @@ function model(id, folder, layers, display) {
       tints.push({type:'masterforge:tool_material', layer, shade, zone})
     }
   }
-  const parent = part ? 'minecraft:item/generated' : 'minecraft:item/handheld'
+  const parent = part || id.startsWith('forged_') ? 'minecraft:item/generated' : 'minecraft:item/handheld'
   write('models/item/'+id, {parent, loader:'masterforge:palette_item', textures, display})
   return {type:'minecraft:model', model:item+id, tints}
 }
@@ -94,25 +94,45 @@ for (const [name, spec] of Object.entries(tools)) {
     on_true:make('_broken',broken), on_false:intact}})
 }
 
+// Armor stores core as head, plating as binding, and trim as handle.
+const armor = ['helmet','chestplate','leggings','boots']
+for (const slot of armor) {
+  const id = 'forged_' + slot
+  const make = broken => model(id + (broken ? '_broken' : ''), slot,
+    [broken ? '2broken_core' : '2core', '1plate', '0trim'])
+  write('items/'+id, {model:{type:'minecraft:condition', property:'masterforge:broken_tool',
+    on_true:make(true), on_false:make(false)}})
+}
+
 // Both built-in items and data-pack carriers use the same model per part kind.
+// Saved pack parts can still carry an explicit pre-split item_model component.
+const oldArmor = {armor_plate:'armor_plating', armor_lining:'armor_trim'}
 const parts = new Map()
 for (const file of fs.readdirSync(root+'items/pack_part')) {
   const kind = path.basename(file,'.json')
+  if (Object.hasOwn(oldArmor,kind)) continue
   const layers = ['2'+kind]
   const ref = model('parts/'+kind,'parts',layers)
   parts.set(kind,ref)
   write('items/pack_part/'+kind,{model:ref})
 }
+for (const [old,kind] of Object.entries(oldArmor)) write('items/pack_part/'+old,{model:parts.get(kind)})
+// Mirror Material.hasStaticPart. Saved parts still have registered item IDs even
+// when the material no longer allows crafting them. Pack-only materials use carriers.
+const source = fs.readFileSync('src/main/java/community/masterforge/tool/Material.java','utf8')
+const builtins = [...source.matchAll(/public static final Material \w+ = new Material\("(\w+)"\)/g)]
+if (!builtins.length) throw Error('No built-in materials found in Material.java')
 let count = 0
-for (const file of fs.readdirSync(root+'items')) {
-  if (!file.endsWith('.json')) continue
-  const id = path.basename(file,'.json')
-  const ref = JSON.parse(fs.readFileSync(root+'items/'+file)).model?.model
-  const kind = /^masterforge:item\/(?:armory\/part_|parts\/)(\w+)$/.exec(ref)?.[1]
-  if (!kind) continue
-  if (!parts.has(kind)) throw Error('Unknown part: '+id)
-  write('items/'+id,{model:parts.get(kind)})
-  write('models/item/'+id,{parent:item+'parts/'+kind})
-  count++
+for (const [,material] of builtins) {
+  const file = 'src/main/resources/data/masterforge/masterforge/tool_material/'+material+'.json'
+  const data = JSON.parse(fs.readFileSync(file,'utf8'))
+  for (const part of new Set([...data.parts, ...(data.legacy_parts ?? [])])) {
+    const kind = part.replace(/^masterforge:/,'')
+    if (!parts.has(kind)) throw Error('Unknown part in '+file+': '+part)
+    const id = material+'_'+kind
+    write('items/'+id,{model:parts.get(kind)})
+    write('models/item/'+id,{parent:item+'parts/'+kind})
+    count++
+  }
 }
-console.log(Object.keys(tools).length+' tools, '+parts.size+' part kinds, '+count+' built-in parts')
+console.log(Object.keys(tools).length+' tools, '+armor.length+' armor pieces, '+parts.size+' part kinds, '+count+' built-in parts')

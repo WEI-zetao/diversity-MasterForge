@@ -26,7 +26,7 @@ public record AlienGrowth(int durabilityPool, int speedPool, int durability, int
     private int attackPool() { return POINTS - durabilityPool - speedPool; }
 
     static void tick(ItemStack tool, ToolComposition composition, Entity holder) {
-        if(!MaterialTraits.head(tool, composition, Material.ENDSTONE) || !(holder instanceof LivingEntity living)
+        if(TraitLevels.forParts(tool, composition).rank("alien") == 0 || !(holder instanceof LivingEntity living)
             || holder instanceof FakePlayer || holder.tickCount % TICK_INTERVAL != 0 || living.getUseItem() == tool) return;
         AlienGrowth old = tool.get(ModDataComponents.ALIEN_GROWTH.get());
         if(old == null) {
@@ -55,7 +55,7 @@ public record AlienGrowth(int durabilityPool, int speedPool, int durability, int
     }
 
     private static AlienGrowth active(ItemStack stack, ToolComposition composition) {
-        return MaterialTraits.head(stack, composition, Material.ENDSTONE) ? stack.get(ModDataComponents.ALIEN_GROWTH.get()) : null;
+        return TraitLevels.forParts(stack, composition).rank("alien") > 0 ? stack.get(ModDataComponents.ALIEN_GROWTH.get()) : null;
     }
 
     public static int durability(ItemStack stack, ToolComposition composition) {

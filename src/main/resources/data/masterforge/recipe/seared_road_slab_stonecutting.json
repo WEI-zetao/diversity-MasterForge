@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:seared_road",
+  "result": {
+    "id": "masterforge:seared_road_slab",
+    "count": 2
+  }
+}

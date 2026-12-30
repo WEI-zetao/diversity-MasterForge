@@ -1,0 +1,15 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "frequency": 0.1,
+    "salt": 14357800,
+    "separation": 4,
+    "spacing": 35
+  },
+  "structures": [
+    {
+      "structure": "masterforge:clay_island",
+      "weight": 1
+    }
+  ]
+}

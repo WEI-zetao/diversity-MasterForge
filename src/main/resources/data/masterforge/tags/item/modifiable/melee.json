@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "masterforge:sword",
+    "masterforge:cleaver",
+    "masterforge:katana",
+    "masterforge:rapier",
+    "masterforge:battle_sign",
+    "masterforge:fry_pan"
+  ]
+}

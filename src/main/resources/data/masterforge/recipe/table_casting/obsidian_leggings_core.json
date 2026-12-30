@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 2500
+  },
+  "result": {
+    "id": "masterforge:obsidian_leggings_core"
+  },
+  "time": 339,
+  "mold": "masterforge:leggings_core_cast",
+  "consume_mold": false
+}

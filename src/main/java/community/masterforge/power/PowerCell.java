@@ -67,8 +67,15 @@ public final class PowerCell extends Block implements EntityBlock {
     }
 
     public static int capacitorCapacity(ItemStack stack) {
-        if (!(stack.getItem() instanceof community.masterforge.tool.ModularTool tool)) return 0;
-        return 10_000 * community.masterforge.tool.PackTrait.energyLevel(stack, stack.get(ModDataComponents.COMPOSITION.get()), tool.type);
+        if (!(stack.getItem() instanceof community.masterforge.tool.ModularEquipment)) return 0;
+        return 10_000 * community.masterforge.tool.TraitLevels.of(stack).rank("energy_capacity");
+    }
+
+    public static void syncCapacity(ItemStack stack) {
+        var energy = ModDataComponents.CAPACITOR_ENERGY.get();
+        int capacity = capacitorCapacity(stack);
+        if (capacity == 0) stack.remove(energy);
+        else stack.set(energy, Math.clamp(stack.getOrDefault(energy, 0), 0, capacity));
     }
 
     public static int usableCharge(ItemStack stack) {

@@ -2,7 +2,6 @@ package community.masterforge.client.render;
 
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModEntities;
-import community.masterforge.registry.ModFluids;
 import net.neoforged.bus.api.IEventBus;
 
 public final class ClientRenderers {
@@ -11,20 +10,6 @@ public final class ClientRenderers {
     public static void register(IEventBus bus) {
         bus.addListener(ClientRenderers::renderers);
         bus.addListener(MoltenSprites::register);
-        bus.addListener(ClientRenderers::fluidModels);
-    }
-
-    private static void fluidModels(net.neoforged.neoforge.client.event.RegisterFluidModelsEvent event) {
-        for(var metal : community.masterforge.smeltery.Metal.values()) {
-            if(metal == community.masterforge.smeltery.Metal.WATER || metal == community.masterforge.smeltery.Metal.LAVA
-                || metal == community.masterforge.smeltery.Metal.MILK) continue;
-            var tint = net.neoforged.neoforge.client.fluid.FluidTintSources.constant(MoltenGeometry.tint(metal));
-            var model = new net.minecraft.client.renderer.block.FluidModel.Unbaked(
-                new net.minecraft.client.resources.model.sprite.Material(MoltenGeometry.still(metal).texture()),
-                new net.minecraft.client.resources.model.sprite.Material(MoltenGeometry.flowing(metal).texture()), null, tint);
-            event.register(model, ModFluids.source(metal),
-                ModFluids.flowing(metal));
-        }
     }
 
     private static void renderers(net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers event) {

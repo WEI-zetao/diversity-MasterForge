@@ -1,5 +1,7 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.station.EquipmentSlots;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModMenus;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,6 +19,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SmelteryMenu extends AbstractContainerMenu {
+    private final EquipmentSlots equipment;
     private static final Metal[] METALS = Metal.values();
     public static final int MAX_INPUT = 65536;
     public static final int COLUMNS = 6, ROWS = 5, VISIBLE = COLUMNS * ROWS;
@@ -103,6 +106,7 @@ public final class SmelteryMenu extends AbstractContainerMenu {
             });
         }
         addStandardInventorySlots(inventory, PANEL_X + 8, INVENTORY_Y);
+        equipment = new EquipmentSlots(inventory, getSlot(VISIBLE), this::addSlot);
         addDataSlot(alloyEnabled);
         addDataSlot(fuelId);
         addDataSlot(nextFuelId);
@@ -239,13 +243,15 @@ public final class SmelteryMenu extends AbstractContainerMenu {
     }
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
+        var gearMove = equipment.quickMove(player, getSlot(index), this::moveItemStackTo);
+        if (gearMove != null) return gearMove;
         Slot slot = slots.get(index);
         if(!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
         if(index < VISIBLE) {
             ItemStack transfer = stack.copy();
-            if(!moveItemStackTo(transfer, VISIBLE, slots.size(), true)) return ItemStack.EMPTY;
+            if(!moveItemStackTo(transfer, VISIBLE, equipment.inventoryEnd(), true)) return ItemStack.EMPTY;
             ItemStack removed = slot.remove(original.getCount() - transfer.getCount());
             slot.onTake(player, removed);
             return original;

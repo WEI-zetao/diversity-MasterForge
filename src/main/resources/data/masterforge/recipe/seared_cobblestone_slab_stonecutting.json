@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:seared_cobblestone",
+  "result": {
+    "id": "masterforge:seared_cobblestone_slab",
+    "count": 2
+  }
+}

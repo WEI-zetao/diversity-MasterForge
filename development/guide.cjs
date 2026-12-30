@@ -25,7 +25,7 @@ for(const section of read(book+'index.json')){
    entries.push({id:'masterforge:'+entry.name,title:'@'+p.title,pages:[{type:p.type}]})
    continue
   }
-  const title=p.title||(p.upgrade?'modifier':p.material?'material':'item')+'.masterforge.'+(p.upgrade||p.material||p.tool)
+  const title=p.title||(p.material?'material':'item')+'.masterforge.'+(p.material||p.tool)
   const elements=[]
   if(p.structure)elements.push({type:'structure',structure:p.structure})
   if(p.text)elements.push({type:'text',text:'@'+p.text})

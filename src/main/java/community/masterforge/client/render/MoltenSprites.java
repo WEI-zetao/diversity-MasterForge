@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.serialization.MapCodec;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import java.util.EnumMap;
 import net.aquiferic.diversitycore.util.Chroma;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -27,7 +27,8 @@ final class MoltenSprites implements SpriteSource {
     private static EnumMap<Metal, SpriteId> sprites(String variant) {
         var result = new EnumMap<Metal, SpriteId>(Metal.class);
         for(var metal : Metal.values()) {
-            if(metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK || ModFluids.isIslandSlime(metal)) continue;
+            if(metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK
+                || metal == Metal.BLOOD || ModFluids.isIslandSlime(metal)) continue;
             result.put(metal, MoltenGeometry.sprite("molten/" + metal.id() + "_" + variant));
         }
         return result;

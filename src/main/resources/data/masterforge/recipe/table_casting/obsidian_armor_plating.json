@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 1500
+  },
+  "result": {
+    "id": "masterforge:obsidian_armor_plating"
+  },
+  "time": 213,
+  "mold": "masterforge:armor_plating_cast",
+  "consume_mold": false
+}

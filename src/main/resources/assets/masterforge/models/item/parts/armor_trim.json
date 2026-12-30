@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/generated","loader":"masterforge:palette_item","textures":{"particle":"#layer0","white":"masterforge:item/palette_white","layer0":"masterforge:item/parts/armor_trim"}}

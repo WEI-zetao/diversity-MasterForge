@@ -1,10 +1,11 @@
 package community.masterforge.client.screen;
 
+import community.masterforge.station.EquipmentSlots;
 import com.mojang.blaze3d.platform.InputConstants;
 import community.masterforge.client.render.MoltenGeometry;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.smeltery.FluidOrderPayload;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.smeltery.SmelteryMenu;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -84,7 +85,7 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
     private record Segment(Metal metal, int top, int bottom) {}
 
     SmelteryScreen(SmelteryMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, PANEL_X + 176, 208);
+        super(menu, inventory, title, PANEL_X + 176, 208 + EquipmentSlots.HEIGHT);
     }
 
     private void rebuildSegments() {
@@ -440,6 +441,10 @@ final class SmelteryScreen extends AbstractContainerScreen<SmelteryMenu> {
         slice(g, GuiSprites.FLUID_GAUGE, LIQUID_X - 1, TOP - 1, WIDTH + 2, HEIGHT + 2);
         slice(g, GuiSprites.FLUID_GAUGE, FUEL_X - 1, SCROLL_Y - 1, FUEL_WIDTH + 2, GRID_HEIGHT + 2);
         region(g, GuiSprites.PLAYER_INVENTORY, PANEL_X + 7, SmelteryMenu.INVENTORY_Y - 1);
+        for (int i = menu.slots.size() - EquipmentSlots.COUNT; i < menu.slots.size(); i++) {
+            var gear = menu.getSlot(i);
+            region(g, GuiSprites.SLOT, gear.x - 1, gear.y - 1);
+        }
         for(int i = 0; i < SmelteryMenu.VISIBLE; i++) {
             var slot = menu.getSlot(i);
             if(slot.isActive()) {

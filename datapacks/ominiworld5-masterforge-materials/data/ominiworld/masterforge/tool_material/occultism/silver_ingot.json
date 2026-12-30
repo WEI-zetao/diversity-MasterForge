@@ -23,5 +23,29 @@
       ],
       "level": 3
     }
-  ]
+  ],
+  "part_stats": {
+    "core_durability": [
+      144,
+      234,
+      216,
+      180
+    ],
+    "core_armor": [
+      1,
+      4,
+      3,
+      0
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 36,
+    "plating_armor": 1,
+    "plating_toughness": 0,
+    "trim_durability": 18,
+    "trim_knockback_resistance": 0.05
+  }
 }

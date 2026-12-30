@@ -1,0 +1,20 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:fins",
+  "targets": [
+    "#masterforge:modifiable/ammo"
+  ],
+  "max_level": 1,
+  "per_level": 2,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:foods/raw_fish",
+        "#c:foods/raw_fish"
+      ],
+      "points": 2
+    }
+  ]
+}

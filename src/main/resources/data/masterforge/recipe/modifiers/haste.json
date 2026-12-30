@@ -1,0 +1,25 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:haste",
+  "targets": [
+    "#masterforge:modifiable/non_ammo"
+  ],
+  "max_level": 5,
+  "per_level": 50,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:dusts/redstone"
+      ],
+      "points": 1
+    },
+    {
+      "inputs": [
+        "#c:storage_blocks/redstone"
+      ],
+      "points": 9
+    }
+  ]
+}

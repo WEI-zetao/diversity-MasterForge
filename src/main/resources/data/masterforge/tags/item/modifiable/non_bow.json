@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "#masterforge:modifiable/mining",
+    "#masterforge:modifiable/melee",
+    "#masterforge:modifiable/ammo"
+  ]
+}

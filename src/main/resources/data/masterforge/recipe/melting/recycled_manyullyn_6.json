@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/manyullyn_6",
+  "result": {
+    "id": "masterforge:molten_manyullyn",
+    "amount": 540
+  }
+}

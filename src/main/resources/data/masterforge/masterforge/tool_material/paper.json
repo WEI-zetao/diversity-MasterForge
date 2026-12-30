@@ -1,0 +1,92 @@
+{
+  "ingredient": "minecraft:paper",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
+  "legacy_parts": [
+    "masterforge:bow_limb"
+  ],
+  "color": 16777215,
+  "head_durability": 12,
+  "speed": 1,
+  "attack": 0.5,
+  "handle_multiplier": 0.7,
+  "handle_durability": 0,
+  "extra_durability": 5,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0,
+    "handle_mining_speed": 0,
+    "core_durability": [
+      24,
+      39,
+      36,
+      30
+    ],
+    "core_armor": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "draw_speed": 0.5,
+    "velocity": -0.6,
+    "limb_damage": -2,
+    "trim_durability": 0
+  },
+  "units_per_item": 1,
+  "traits": [
+    {
+      "id": "masterforge:writable",
+      "parts": [
+        "masterforge:all"
+      ],
+      "level": 1
+    },
+    {
+      "id": "masterforge:writable",
+      "parts": [
+        "masterforge:primary"
+      ],
+      "level": 2
+    }
+  ],
+  "armor": {
+    "plating_durability": 6,
+    "plating_armor": 0,
+    "plating_toughness": 0,
+    "trim_durability": 3,
+    "trim_knockback_resistance": 0
+  }
+}

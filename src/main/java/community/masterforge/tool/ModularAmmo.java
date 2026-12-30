@@ -70,7 +70,7 @@ public final class ModularAmmo extends ModularTool {
             if(shot.isEmpty()) return InteractionResult.FAIL;
             var projectile = new ModularProjectile(server, player, shot, shot);
             var parts = shot.getOrDefault(ModDataComponents.COMPOSITION.get(), type.composition(Material.WOOD, Material.WOOD, Material.WOOD));
-            projectile.setBaseDamage(Math.max(.2F, ToolModifiers.of(shot).attack(type.attack(parts) + 1F) * .7F / 2.1F));
+            projectile.setBaseDamage(Math.max(.2F, TraitLevels.of(shot).attack(type.attack(parts) + 1F) * .7F / 2.1F));
             Projectile.spawnProjectile(projectile, server, shot, entity ->
                 entity.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 2.1F, 0F));
             player.getCooldowns().addCooldown(stack, 4);

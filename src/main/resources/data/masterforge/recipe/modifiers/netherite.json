@@ -1,0 +1,21 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:netherite",
+  "targets": [
+    "#masterforge:modifiable/tools",
+    "#masterforge:modifiable/armor"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:ingots/netherite",
+        "#masterforge:modifier_materials/netherite/netherite_upgrade_smithing_template"
+      ],
+      "points": 1
+    }
+  ]
+}

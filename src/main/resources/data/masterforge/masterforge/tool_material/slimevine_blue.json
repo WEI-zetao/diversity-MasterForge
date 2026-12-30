@@ -1,0 +1,24 @@
+{
+  "ingredient": "masterforge:blue_slime_vine",
+  "parts": [
+    "masterforge:bowstring"
+  ],
+  "color": 7653575,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "handle_multiplier": 1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "traits": [
+    {
+      "id": "masterforge:overslime",
+      "parts": [
+        "masterforge:all"
+      ],
+      "level": 1
+    }
+  ]
+}

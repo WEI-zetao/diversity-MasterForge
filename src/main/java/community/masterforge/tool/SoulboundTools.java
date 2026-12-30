@@ -24,7 +24,7 @@ public final class SoulboundTools {
         while(drops.hasNext()) {
             var stack = drops.next().getItem();
             if((stack.getItem() instanceof ModularTool || stack.getItem() instanceof ModularArmor)
-                    && ToolModifiers.of(stack).points(ToolModifiers.Upgrade.SOULBOUND) > 0) {
+                    && TraitLevels.of(stack).strength(ToolModifiers.Upgrade.SOULBOUND) > 0) {
                 retained.add(stack.copy());
                 drops.remove();
             }

@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:steel_shard",
+  "result": {
+    "id": "masterforge:molten_steel",
+    "amount": 45
+  }
+}

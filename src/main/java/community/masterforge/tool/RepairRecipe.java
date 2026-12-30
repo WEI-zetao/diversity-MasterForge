@@ -41,19 +41,19 @@ public final class RepairRecipe extends CustomRecipe {
             ItemStack stack = input.getItem(slot);
             if(stack.isEmpty() || stack == tool) continue;
             if(stack.getItem() instanceof ToolPartItem part && part.kind == ToolPartItem.Kind.REPAIR_KIT) {
-                if(!repairMaterials.contains(ToolPartItem.materialOf(stack, part.material))) return ItemStack.EMPTY;
-                repair += ToolPartItem.materialOf(stack, part.material).headDurability * 2;
+                if(!part.kind.supports(ToolPartItem.materialOf(stack, part.material)) || !repairMaterials.contains(ToolPartItem.materialOf(stack, part.material))) return ItemStack.EMPTY;
+                repair += ToolPartItem.materialOf(stack, part.material).headDurability() * 2;
                 continue;
             }
             var stock = PartProduction.stock(stack);
             if(stock != null && repairMaterials.contains(stock.material())) {
-                units += stock.units() * Math.max(1, stock.material().headDurability / 3);
+                units += stock.units() * Math.max(1, stock.material().headDurability() / 3);
                 continue;
             }
             Material matching = repairMaterials.stream().filter(material -> material.acceptsRepairMaterial(stack)).findFirst().orElse(null);
             if(matching == null) return ItemStack.EMPTY;
             // One item per occupied slot. Accumulate before division for fractional ingredients.
-            units += (matching.stockUnits(stack)) * Math.max(1, matching.headDurability / 3);
+            units += (matching.stockUnits(stack)) * Math.max(1, matching.headDurability() / 3);
         }
         if(units == 0 && repair == 0) return ItemStack.EMPTY;
         ItemStack result = tool.copy();

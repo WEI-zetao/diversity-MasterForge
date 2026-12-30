@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_chestplate_core",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 3000
+  },
+  "temperature": 915
+}

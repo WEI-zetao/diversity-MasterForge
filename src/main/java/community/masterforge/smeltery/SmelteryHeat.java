@@ -16,6 +16,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 final class SmelteryHeat {
     private final SmelteryEntity owner;
     private List<BlockPos> tanks = List.of();
+    private int legacyLava;
+    private static final String LAVA = "minecraft:lava";
     private int heatRemainder;
     private String selectedFuel = "";
 
@@ -32,19 +34,39 @@ final class SmelteryHeat {
     private final java.util.Map<Fuel, Integer> credits = new java.util.HashMap<>();
 
     void save(ValueOutput out) {
+        out.putInt("legacy_lava", legacyLava);
         out.store("fuel_credits", Credit.CODEC, credits.entrySet().stream()
             .map(entry -> new Credit(entry.getKey().id(), entry.getKey().temperature(), entry.getValue())).toList());
         out.putInt("heat_remainder", heatRemainder);
         out.putString("selected_fuel", selectedFuel);
     }
 
+    private void restoreOldHeat(int heat, int ticks) {
+        if(ticks <= 0 || heat < 1300 || heat > 10000) return;
+        String id = heat == 1300 ? LAVA : heat == 1800 ? "masterforge:molten_blazing_blood" : "legacy_" + heat;
+        credits.put(new Fuel(id, heat), Math.min(TICKS_PER_BURN, ticks));
+    }
+
+    int legacyLava() { return legacyLava; }
+
+    void loadReserve(ValueInput in) {
+        int previousFuel = Math.clamp(in.getIntOr("fuel", 0), 0, 16);
+        legacyLava = Math.clamp(in.getIntOr("legacy_lava", previousFuel * SmelteryEntity.LEGACY_MELT_COST), 0, 16 * SmelteryEntity.LEGACY_MELT_COST);
+    }
+
     void load(ValueInput in) {
         heatRemainder = Math.clamp(in.getIntOr("heat_remainder", 0), 0, 999);
         selectedFuel = in.getStringOr("selected_fuel", "");
         credits.clear();
-        for(var credit : in.read("fuel_credits", Credit.CODEC).orElse(List.of())) {
-            credits.put(new Fuel(credit.id(), credit.temperature()), credit.ticks());
-        }
+        in.read("fuel_credits", Credit.CODEC).ifPresentOrElse(saved -> {
+            for(var credit : saved) credits.put(new Fuel(credit.id(), credit.temperature()), credit.ticks());
+        }, () -> {
+            restoreOldHeat(1300, in.getIntOr("burn_ticks", 0));
+            restoreOldHeat(in.getIntOr("hot_temperature", 1800), in.getIntOr("hot_burn_ticks", 0));
+            in.getIntArray("hot_credits").ifPresent(values -> {
+                for(int i = 0; i + 1 < values.length; i += 2) restoreOldHeat(values[i], values[i+1]);
+            });
+        });
     }
 
     int work(Fuel fuel, int minimum) {
@@ -62,6 +84,11 @@ final class SmelteryHeat {
 
     private java.util.NavigableMap<String, Fuel> fuels(boolean cycling) {
         var fuels = new TreeMap<String, Fuel>();
+        if(legacyLava > 0 && owner.getLevel() != null) {
+            var lava = SmelteryFuel.find(owner.getLevel().registryAccess(), net.minecraft.world.level.material.Fluids.LAVA);
+            if(lava != null) fuels.put(LAVA, new Fuel(LAVA, lava.temperature()));
+        }
+
         for(var pos : tanks) {
             var storage = fuelTank(pos);
             if(storage == null || storage.amount() == 0) continue;
@@ -109,6 +136,13 @@ final class SmelteryHeat {
         if(credits.containsKey(fuel)) return true;
         if(POWER.equals(fuel.id())) {
             if(!PowerCell.power(owner.getLevel(), owner.getBlockPos(), 2400, false)) return false;
+        } else if(LAVA.equals(fuel.id()) && legacyLava > 0) {
+            var lava = SmelteryFuel.find(owner.getLevel().registryAccess(), net.minecraft.world.level.material.Fluids.LAVA);
+            if(lava == null) return false;
+            int usable = Math.min(legacyLava, lava.amount());
+            legacyLava -= usable;
+            credits.put(fuel, Math.max(1, (int)((long)usable * lava.duration() / lava.amount())));
+            return true;
         } else {
             for(var pos : tanks) {
                 var storage = fuelTank(pos);
@@ -126,7 +160,7 @@ final class SmelteryHeat {
     }
 
     int storedFuel(String id) {
-        int amount = 0;
+        int amount = LAVA.equals(id) ? legacyLava : 0;
         for(var pos : tanks) {
             var storage = fuelTank(pos);
             if(storage != null && storage.amount() > 0 && storage.fuelId().equals(id)) amount += storage.amount();
@@ -135,7 +169,7 @@ final class SmelteryHeat {
     }
 
     int lavaAmount() {
-        int amount = 0;
+        int amount = legacyLava;
         for(BlockPos pos : tanks) {
             var storage = fuelTank(pos);
             if(storage != null) amount += storage.amount();

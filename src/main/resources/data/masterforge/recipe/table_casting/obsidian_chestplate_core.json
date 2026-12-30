@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 3000
+  },
+  "result": {
+    "id": "masterforge:obsidian_chestplate_core"
+  },
+  "time": 402,
+  "mold": "masterforge:chestplate_core_cast",
+  "consume_mold": false
+}

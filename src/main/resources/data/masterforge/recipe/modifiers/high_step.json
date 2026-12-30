@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:high_step",
+  "targets": [
+    "#masterforge:modifiable/feet"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/high_step/rabbit_foot"
+      ],
+      "points": 1
+    }
+  ]
+}

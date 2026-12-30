@@ -1,7 +1,7 @@
 package community.masterforge.client.armory;
 
 import com.mojang.serialization.MapCodec;
-import community.masterforge.tool.ToolModifiers;
+import community.masterforge.tool.TraitLevels;
 import community.masterforge.tool.ToolModifiers.Upgrade;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
@@ -17,7 +17,7 @@ record ToolModifierModel(Upgrade modifier) implements ConditionalItemModelProper
 
     @Override public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity owner,
             int seed, ItemDisplayContext context) {
-        return ToolModifiers.of(stack).points(modifier) > 0;
+        return TraitLevels.of(stack).points(modifier) > 0;
     }
 
     @Override public MapCodec<ToolModifierModel> type() { return CODEC; }

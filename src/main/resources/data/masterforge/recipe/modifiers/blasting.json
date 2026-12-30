@@ -1,0 +1,27 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:blasting",
+  "targets": [
+    "#masterforge:modifiable/mining"
+  ],
+  "max_level": 3,
+  "per_level": 1,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/blasting/blasting_charge"
+      ],
+      "points": 1
+    },
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/blasting/tnt",
+        "#masterforge:modifier_materials/blasting/tnt",
+        "#masterforge:modifier_materials/blasting/tnt"
+      ],
+      "points": 1
+    }
+  ]
+}

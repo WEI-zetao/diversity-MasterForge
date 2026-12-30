@@ -1,5 +1,6 @@
 package community.masterforge.client.screen;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.client.render.MoltenGeometry;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -20,7 +21,7 @@ final class SearedFurnaceScreen extends AbstractContainerScreen<SearedFurnaceMen
     private boolean dragging;
 
     SearedFurnaceScreen(SearedFurnaceMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title, PANEL_X + 176, 166);
+        super(menu, inventory, title, PANEL_X + 176, 166 + EquipmentSlots.HEIGHT);
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {

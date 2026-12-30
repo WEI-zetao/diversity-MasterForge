@@ -2,6 +2,10 @@ package community.masterforge.client.screen;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import community.masterforge.MasterForge;
+import community.masterforge.station.EquipmentSlots;
+import net.aquiferic.diversitycore.client.screen.GuiSprites;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -9,27 +13,32 @@ import net.minecraft.resources.Identifier;
 final class StationArt {
     private StationArt() {}
 
-    static void draw(GuiGraphicsExtractor g, String name, int x, int y, int u, int v, int width, int height) {
-        g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "textures/gui/" + name + ".png"),
-            x, y, u, v, width, height, 256, 256);
-    }
+    static final int INK = 0xFF574034;
 
+    // The seared furnace retains its original gray slots.
     static void slot(GuiGraphicsExtractor g, int x, int y) {
-        draw(g, "blank", x - 1, y - 1, 7, 83, 18, 18);
-    }
-    static void choice(GuiGraphicsExtractor g, int x, int y, boolean pressed, boolean hovered, boolean stencil) {
-        choiceAt(g, x, y, pressed, hovered, stencil ? 234 : 216);
+        g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, "textures/gui/blank.png"),
+            x - 1, y - 1, 7, 83, 18, 18, 256, 256);
     }
 
-    static void choiceAt(GuiGraphicsExtractor g, int x, int y, boolean pressed, boolean hovered, int row) {
-        draw(g, "icons", x, y, pressed ? 144 : hovered ? 216 : 180, row, 18, 18);
+    static void panel(GuiGraphicsExtractor g, AbstractContainerMenu menu, int left, int top, int offset, int height) {
+        int main = left + offset;
+        MsfWidgets.slice(g, GuiSprites.PANEL, main, top, 176, height);
+        MsfWidgets.region(g, GuiSprites.PLAYER_INVENTORY, main + 7, top + height - EquipmentSlots.HEIGHT - 83);
+        slots(g, menu, left, top, menu.slots.size() - EquipmentSlots.COUNT, EquipmentSlots.COUNT);
     }
 
-    static void infoPanel(GuiGraphicsExtractor g, int x, int y, int width, boolean forge) {
-        int sourceX = 126;
-        int sourceY = forge ? 84 : 0;
-        draw(g, "panel", x, y, sourceX, sourceY, width - 4, 82);
-        draw(g, "panel", x + width - 4, y, sourceX + 122, sourceY, 4, 82);
+    static void slots(GuiGraphicsExtractor g, AbstractContainerMenu menu, int left, int top, int first, int count) {
+        for (int i = first; i < first + count; i++) {
+            var cell = menu.getSlot(i);
+            MsfWidgets.region(g, GuiSprites.SLOT, left + cell.x - 1, top + cell.y - 1);
+        }
+    }
+
+    static void result(GuiGraphicsExtractor g, Slot slot, int left, int top) {
+        int x = left + slot.x, y = top + slot.y;
+        MsfWidgets.region(g, GuiSprites.BIG_SLOT, x - 5, y - 5);
+        MsfWidgets.forgeIcon(g, slot.hasItem() ? MsfWidgets.READY : MsfWidgets.WAITING, x - 34, y);
     }
 
     private static final String[] TABS={"stencil","parts","tools","patterns","storage","forge","crafting"};
@@ -39,8 +48,8 @@ final class StationArt {
         int left = x;
         for(int i = 0; i < blocks.size(); i++) {
             if((mask & (1 << i)) == 0) continue;
-            g.fill(left, y, left + 22, y + 21, i == selected ? 0xFFC6C6C6 : 0xFF8B8B8B);
-            g.outline(left, y, 22, 21, 0xFF555555);
+            MsfWidgets.slice(g, i == selected ? GuiSprites.TAB_VERTICAL_ACTIVE : GuiSprites.TAB_VERTICAL,
+                left, y, 22, 21);
             g.item(new net.minecraft.world.item.ItemStack(blocks.get(i)), left + 3, y + 3);
             if(mx>=left && mx<left+22 && my>=y && my<y+21) {
                 g.setComponentTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, java.util.List.of(

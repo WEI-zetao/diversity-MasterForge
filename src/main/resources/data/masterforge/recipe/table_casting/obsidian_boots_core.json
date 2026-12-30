@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 2000
+  },
+  "result": {
+    "id": "masterforge:obsidian_boots_core"
+  },
+  "time": 276,
+  "mold": "masterforge:boots_core_cast",
+  "consume_mold": false
+}

@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:fiery",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 5,
+  "per_level": 25,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/fiery/blaze_powder"
+      ],
+      "points": 1
+    }
+  ]
+}

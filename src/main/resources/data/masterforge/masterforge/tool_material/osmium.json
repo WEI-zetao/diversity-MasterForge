@@ -1,25 +1,54 @@
 {
   "ingredient": "#c:ingots/osmium",
   "base": "iron",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:bow_limb",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
   "color": 7706297,
-  "head_durability": 560,
-  "speed": 6.4,
-  "attack": 4.5,
-  "handle_multiplier": 1.08,
-  "handle_durability": 74,
-  "extra_durability": 37,
+  "head_durability": 500,
+  "speed": 4.5,
+  "attack": 3.5,
+  "handle_multiplier": 1.2,
   "traits": [
     {
       "id": "masterforge:guard_always",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 8
     },
     {
       "id": "masterforge:launch",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 5
     }
@@ -33,5 +62,32 @@
         "tag": "c:ingots/osmium"
       }
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": -0.1,
+    "handle_mining_speed": -0.1,
+    "core_durability": [
+      200,
+      325,
+      300,
+      250
+    ],
+    "core_armor": [
+      1,
+      4,
+      2,
+      0
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 50,
+    "plating_armor": 1,
+    "plating_toughness": 0,
+    "trim_durability": 25,
+    "trim_knockback_resistance": 0.05
+  }
 }

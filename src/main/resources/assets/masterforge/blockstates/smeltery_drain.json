@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "masterforge:block/smeltery_drain"
-    },
-    "facing=east": {
-      "model": "masterforge:block/smeltery_drain",
-      "y": 90
-    },
-    "facing=south": {
       "model": "masterforge:block/smeltery_drain",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "masterforge:block/smeltery_drain",
       "y": 270
+    },
+    "facing=south": {
+      "model": "masterforge:block/smeltery_drain"
+    },
+    "facing=west": {
+      "model": "masterforge:block/smeltery_drain",
+      "y": 90
     }
   }
 }

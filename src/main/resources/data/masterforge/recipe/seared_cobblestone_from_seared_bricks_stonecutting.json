@@ -1,6 +1,6 @@
 {
   "type": "minecraft:stonecutting",
-  "ingredient": "masterforge:seared_bricks",
+  "ingredient": "#masterforge:seared_masonry",
   "result": {
     "id": "masterforge:seared_cobblestone",
     "count": 1

@@ -1,0 +1,20 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:shulking",
+  "targets": [
+    "#masterforge_test:picks"
+  ],
+  "max_level": 2,
+  "per_level": 4,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#minecraft:planks",
+        "#masterforge_test:oak"
+      ],
+      "points": 4
+    }
+  ]
+}

@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "masterforge:seared_road"
+            "items": "#masterforge:seared_masonry"
           }
         ]
       }

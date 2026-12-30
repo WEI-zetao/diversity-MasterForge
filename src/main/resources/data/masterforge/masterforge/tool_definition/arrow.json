@@ -1,0 +1,45 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:arrow_shaft",
+      "x": 33,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:arrow_head",
+      "x": 53,
+      "y": 22,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:fletching",
+      "x": 13,
+      "y": 62,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 2,
+    "attack_speed": 1
+  },
+  "multipliers": {
+    "attack_damage": 1,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": false
+}

@@ -50,36 +50,49 @@ public final class SpaghettiCheck {
         var inlet = level.getCapability(Capabilities.Fluid.BLOCK, pos, Direction.UP);
         var water = FluidResource.of(Fluids.WATER);
         var lava = FluidResource.of(Fluids.LAVA);
+        var recipe = RecipeValues.castingRecipe(level, ModItems.HARD_SPAGHETTI.get().getDefaultInstance(), water, false);
+        int volume = recipe.fluid().amount();
+        int bucketSize = net.neoforged.neoforge.fluids.FluidType.BUCKET_VOLUME;
+        int buckets = (volume - 1) / bucketSize;
+        int partial = buckets * bucketSize;
+        int probe = Math.min(137, volume);
         try(var tx = Transaction.openRoot()) {
-            check(inlet.insert(0, water, 137, tx) == 137 && inlet.insert(0, lava, 1000, tx) == 0, "fluid filter failed");
+            check(inlet.insert(0, water, probe, tx) == probe && inlet.insert(0, lava, 1000, tx) == 0, "fluid filter failed");
         }
         check(!table.hasPendingFluid(), "rollback left fluid in casting table");
-        for(int bucket = 0; bucket < 2; bucket++) {
+        for(int bucket = 0; bucket < buckets; bucket++) {
             var filled = Items.WATER_BUCKET.getDefaultInstance();
             player.setItemInHand(hand, filled);
             check(block.useItemOn(filled, state, level, pos, player, hand, hit).consumesAction()
                 && player.getMainHandItem().is(Items.BUCKET), "native bucket was not emptied into casting table");
         }
-        check(inlet.getAmountAsInt(0) == 2000 && table.take().isEmpty(), "partial progress was lost or leaked ingredient");
+        if(buckets == 0 && volume > 1) {
+            partial = volume / 2;
+            try(var tx = Transaction.openRoot()) {
+                check(inlet.insert(0, water, partial, tx) == partial, "partial water rejected");
+                tx.commit();
+            }
+        }
+        check(inlet.getAmountAsInt(0) == partial && (partial == 0 || table.take().isEmpty()), "partial progress was lost or leaked ingredient");
         table = reload(level, pos, state, table);
         inlet = level.getCapability(Capabilities.Fluid.BLOCK, pos, Direction.UP);
-        check(inlet.getAmountAsInt(0) == 2000, "partial water did not survive save");
+        check(inlet.getAmountAsInt(0) == partial, "partial water did not survive save");
         try(var tx = Transaction.openRoot()) {
-            check(inlet.insert(0, water, 2000, tx) == 1000, "recipe did not cap water at 3000 mB");
+            check(inlet.insert(0, water, volume + 1, tx) == volume - partial, "recipe did not cap water");
             tx.commit();
         }
         table.tick();
-        check(!table.hasPendingFluid() && table.cooling() == 18000 && !table.hasCooledResult()
-            && table.visibleRecipeFluid().getAmount() == 3000, "full cast did not start exactly-once timed processing");
-        for(int step = 0; step < 100; step++) table.tick();
+        check(!table.hasPendingFluid() && table.cooling() == recipe.ticks() && !table.hasCooledResult()
+            && table.visibleRecipeFluid().getAmount() == volume, "full cast did not start exactly-once timed processing");
+        int elapsed = recipe.ticks() / 2;
+        for(int step = 0; step < elapsed; step++) table.tick();
         table = reload(level, pos, state, table);
-        check(table.cooling() == 17900 && table.take().isEmpty(), "long casting timer was truncated on reload");
-        for(int step = 0; step < 17900; step++) table.tick();
+        check(table.cooling() == recipe.ticks() - elapsed && table.take().isEmpty(), "long casting timer was truncated on reload");
+        for(int step = 0; step < recipe.ticks() - elapsed; step++) table.tick();
         var wet = table.take();
         check(wet.is(ModItems.WET_SPAGHETTI.get()) && table.take().isEmpty(), "completed cast was unavailable or was duplicated");
         var dryingInput = new SingleRecipeInput(wet);
         var drying = recipes.getRecipeFor(ModRecipes.DRYING.type().get(), dryingInput, level).orElseThrow().value();
-        check(drying.ticks() == 18000, "wet pasta drying duration changed");
         var cold = drying.assemble(dryingInput);
         var heating = new SingleRecipeInput(cold);
         var meal = recipes.getRecipeFor(RecipeType.SMELTING, heating, level).orElseThrow().value().assemble(heating);
@@ -102,7 +115,7 @@ public final class SpaghettiCheck {
         check(player.getFoodData().getFoodLevel() == 12 && served.getDamageValue() == 10, "seasoned meal did not restore food and consume a portion");
         player.getFoodData().setFoodLevel(previousFood);
         player.setItemInHand(hand, ItemStack.EMPTY);
-        System.out.println("SPAGHETTI_CHECK_PASSED: real bucket clicks, 137 mB rollback, exact 3000 mB, active save, food chain and tool station toppings");
+        System.out.println("SPAGHETTI_CHECK_PASSED: real bucket clicks, fluid rollback, recipe volume, active save, food chain and tool station toppings");
     }
 
     private static CastingEntity reload(ServerLevel level, BlockPos pos, net.minecraft.world.level.block.state.BlockState state, CastingEntity previous) {

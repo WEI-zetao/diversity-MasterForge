@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/knightslime_4",
+  "result": {
+    "id": "masterforge:molten_knightslime",
+    "amount": 360
+  }
+}

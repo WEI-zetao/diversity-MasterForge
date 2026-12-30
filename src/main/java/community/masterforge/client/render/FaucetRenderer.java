@@ -44,12 +44,12 @@ final class FaucetRenderer implements BlockEntityRenderer<FaucetEntity, FaucetRe
 
     @Override public void submit(State state, PoseStack pose, SubmitNodeCollector nodes, CameraRenderState camera) {
         if(state.liquid == null) return;
-        float x = .5F - .16F * state.facing.getStepX();
-        float z = .5F - .16F * state.facing.getStepZ();
+        float x = .5F - MoltenGeometry.SPOUT_OFFSET * state.facing.getStepX();
+        float z = .5F - MoltenGeometry.SPOUT_OFFSET * state.facing.getStepZ();
         pose.pushPose();
         pose.translate(0, -1, 0);
         MoltenGeometry.trough(pose, nodes, state.liquid, state.facing, x, z);
-        MoltenGeometry.stream(pose, nodes, state.liquid, x, z, state.bottom, 1.375F);
+        MoltenGeometry.stream(pose, nodes, state.liquid, x, z, state.bottom, MoltenGeometry.STREAM_TOP);
         pose.popPose();
     }
 }

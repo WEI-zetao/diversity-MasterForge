@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:triangular_seared_bricks",
+  "result": {
+    "id": "masterforge:triangular_seared_brick_stairs",
+    "count": 1
+  }
+}

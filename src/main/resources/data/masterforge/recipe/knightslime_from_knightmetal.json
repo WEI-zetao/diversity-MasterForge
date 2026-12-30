@@ -2,10 +2,19 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "masterforge:knightmetal_ingot",
+    "#c:ingots/knightmetal",
     "masterforge:ender_slime_crystal"
   ],
   "result": {
     "id": "masterforge:knightslime_ingot"
-  }
+  },
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:ingots/knightmetal"
+      }
+    }
+  ]
 }

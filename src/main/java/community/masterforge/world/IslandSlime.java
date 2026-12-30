@@ -110,10 +110,10 @@ public final class IslandSlime extends Slime {
             // Use MasterForge's station parts in place of the TConstruct armor definitions.
             var plate = sky() ? Material.IRON : Material.KNIGHTSLIME;
             var core = isMetal() ? plate : Material.COPPER;
-            var lining = random.nextBoolean() ? Material.WOOD : Material.SLIME;
+            var trim = random.nextBoolean() ? Material.WOOD : Material.SLIME;
             return ModularArmor.assembleAtStation(CraftingInput.of(3, 1, List.of(
-                ModParts.part(core, Kind.ARMOR_CORE), ModParts.part(plate, Kind.ARMOR_PLATE),
-                ModParts.part(lining, Kind.ARMOR_LINING))), 0);
+                ModParts.part(core, Kind.HELMET_CORE), ModParts.part(plate, Kind.ARMOR_PLATING),
+                ModParts.part(trim, Kind.ARMOR_TRIM))), 0);
         }
         int quality = random.nextInt(3);
         for (int i = 0; i < 3; i++) {

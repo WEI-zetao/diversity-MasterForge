@@ -16,7 +16,7 @@ import community.masterforge.power.PowerCell;
 import community.masterforge.smeltery.FluidChannelBlock;
 import community.masterforge.smeltery.FoundryBlock;
 import community.masterforge.smeltery.FoundryPortBlock;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.smeltery.SearedFurnaceBlock;
 import community.masterforge.smeltery.SearedGlassBlock;
 import community.masterforge.smeltery.SearedMasonry;

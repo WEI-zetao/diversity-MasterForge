@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "masterforge:item/material_parts/ominiworld/mekanism/ingot_lead/scythe_head"
-  }
-}

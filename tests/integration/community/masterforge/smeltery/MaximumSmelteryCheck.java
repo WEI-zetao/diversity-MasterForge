@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -70,6 +71,8 @@ public final class MaximumSmelteryCheck {
         check(FurnaceStructure.find(level, controller).height() == FurnaceStructure.MAX_HEIGHT, "stale interior state");
         var tank = (SearedTankEntity)level.getBlockEntity(tankPos);
         var rawGold = ItemResource.of(Items.RAW_GOLD);
+        int fuelCost = RecipeValues.lava(level).amount();
+        int goldYield = RecipeValues.melting(level, Items.RAW_GOLD.getDefaultInstance()).result().amount();
         int last = SmelteryMenu.MAX_INPUT - 1;
         try(var tx = Transaction.openRoot()) {
             check(device.items().insert(last, rawGold, 2, tx) == 1, "would not simulate insertion into final slot");
@@ -77,7 +80,7 @@ public final class MaximumSmelteryCheck {
         check(device.occupiedInputExtent() == 0, "aborted insertion left the final slot occupied");
         try(var tx = Transaction.openRoot()) {
             check(device.items().insert(last, rawGold, 2, tx) == 1, "would not insert into final slot");
-            check(tank.fluids().insert(0, FluidResource.of(Fluids.LAVA), 50, tx) == 50, "fuel setup failed");
+            check(tank.fluids().insert(0, FluidResource.of(Fluids.LAVA), fuelCost, tx) == fuelCost, "fuel setup failed");
             tx.commit();
         }
         viewer.setPos(controller.getX() - .5, controller.getY(), controller.getZ() + .5);
@@ -85,20 +88,24 @@ public final class MaximumSmelteryCheck {
         int finalPage = menu.maxPage();
         check(menu.clickMenuButton(viewer, SmelteryMenu.PAGE_BUTTON_START + finalPage)
             && menu.getSlot(last - menu.firstVisibleSlot()).getItem().is(Items.RAW_GOLD), "last page did not display the final slot");
+        // Legacy saves can contain multiple items queued in one slot.
+        device.input().setItem(last, Items.RAW_GOLD.getDefaultInstance().copyWithCount(2));
         device.tickStructure(level, controller);
         device.tick();
         var restored = (SmelteryEntity)BlockEntity.loadStatic(controller, device.getBlockState(),
             device.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
         restored.setLevel(level);
         int remaining = device.progress(last);
-        check(remaining > 0 && restored.progress(last) == remaining, "last slot progress lost on reload");
+        check(remaining > 0 && restored.progress(last) == remaining, "last slot heating progress changed on reload");
         for(int i = 0; i < remaining; i++) restored.tick();
-        check(restored.amount(Metal.GOLD) == 1 && restored.occupiedInputExtent() == 0, "last slot material lost on reload");
+        check(restored.amountMb(Metal.GOLD) == goldYield && restored.input().getItem(last).getCount() == 1
+            && restored.occupiedInputExtent() == SmelteryMenu.MAX_INPUT, "last slot progress or material lost on reload");
         var lastSlot = menu.getSlot(last - menu.firstVisibleSlot());
         check(lastSlot.getMaxStackSize() == 1 && device.progress(last) > 0, "slot limit or active charge is wrong");
         check(lastSlot.safeTake(1, 64, viewer).is(Items.RAW_GOLD) && device.progress(last) == 0
-            && lastSlot.getItem().isEmpty() && lastSlot.safeTake(1, 64, viewer).isEmpty(),
-            "taking the active charge lost or duplicated the item");
+            && device.input().getItem(last).getCount() == 1, "taking the charge lost or duplicated the queued item");
+        check(lastSlot.safeTake(1, 64, viewer).is(Items.RAW_GOLD) && lastSlot.getItem().isEmpty(),
+            "queued item could not be taken");
         System.out.println("MAXIMUM_SMELTERY_CHECK_PASSED: 60x60x256, item rollback, last page and saved heating");
     }
 

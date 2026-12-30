@@ -1,0 +1,21 @@
+{
+  "ingredient": "#minecraft:leaves",
+  "parts": [
+    "masterforge:fletching"
+  ],
+  "color": 7444295,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "handle_multiplier": 1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "units_per_item": 2,
+  "projectile": {
+    "accuracy": 0.5,
+    "fletching_multiplier": 1.5
+  },
+  "traits": []
+}

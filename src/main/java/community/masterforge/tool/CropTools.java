@@ -34,7 +34,7 @@ final class CropTools {
             return InteractionResult.SUCCESS;
         }
         int size = player.isShiftKeyDown() ? 1 : type == ToolType.SCYTHE ? 3 : 1;
-        var modifiers = player.isShiftKeyDown() ? ToolModifiers.EMPTY : ToolModifiers.of(context.getItemInHand());
+        var modifiers = player.isShiftKeyDown() ? TraitLevels.EMPTY : TraitLevels.of(context.getItemInHand());
         int width = size + modifiers.additionalWidth(type);
         int height = size + modifiers.additionalHeight(type);
         int vertical = size / 2;

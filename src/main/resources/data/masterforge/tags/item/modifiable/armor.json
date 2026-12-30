@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#masterforge:modifiable/head",
+    "#masterforge:modifiable/chest",
+    "#masterforge:modifiable/legs",
+    "#masterforge:modifiable/feet"
+  ]
+}

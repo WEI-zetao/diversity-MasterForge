@@ -126,7 +126,7 @@ final class ArmoryVisuals {
     static Finish finish(Material m) {
         var finish = CACHE.get(m);
         // Data packs may replace a material while retaining its registered ID.
-        if(finish == null || m.fromPack() && finish.base() != (m.color & 0xffffff) && !overrides.containsKey(m.id)) {
+        if(finish == null || m.fromPack() && finish.base() != (m.color() & 0xffffff) && !overrides.containsKey(m.id)) {
             finish = resolve(m);
             CACHE.put(m,finish);
         }
@@ -146,7 +146,7 @@ final class ArmoryVisuals {
             : name.matches(".*(bone|ivory).*") ? Pattern.BONE
             : name.matches(".*(vine|leaf|paper|string|feather|reed|wool).*") ? Pattern.FIBRE
             : Pattern.METAL;
-        int base = m.color & 0xffffff;
+        int base = m.color() & 0xffffff;
         return Finish.create(pattern, Chroma.darken(base, 0.5), base, Chroma.lighten(base, 82 / 256.0),
             Chroma.lighten(base, 156 / 256.0), pattern == Pattern.EMBER ? 0xff7a22 : 0, 60, pattern == Pattern.GEL ? 201 : 255, true);
     }

@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_helmet_core",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 2000
+  },
+  "temperature": 841
+}

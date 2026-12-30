@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModFluids;

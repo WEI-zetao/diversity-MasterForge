@@ -1,10 +1,17 @@
 {
-  "type": "minecraft:blasting",
+  "type": "masterforge:tag_blasting",
   "category": "misc",
   "ingredient": "masterforge:steel_shard",
-  "result": {
-    "id": "masterforge:steel_nugget"
-  },
-  "cookingtime": 25,
-  "experience": 0.2
+  "result": "#c:nuggets/steel",
+  "experience": 0.1,
+  "cookingtime": 100,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:nuggets/steel"
+      }
+    }
+  ]
 }

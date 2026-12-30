@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "masterforge:item/workshop_molds/leggings_core_clay_cast"
+  }
+}

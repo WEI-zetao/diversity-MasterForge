@@ -3,6 +3,7 @@ package community.masterforge.client.screen;
 import net.aquiferic.diversitycore.client.screen.GuiDrawing;
 import net.aquiferic.diversitycore.client.screen.GuiSprites;
 import net.aquiferic.diversitycore.client.screen.GuiSprites.Region;
+import net.aquiferic.diversitycore.client.screen.widgets.ChoiceGrid;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
@@ -22,6 +23,41 @@ public final class MsfWidgets {
     public static final Region CYCLE_FUEL = new Region(96, 128, 16, 16);
     public static final Region SORT_AMOUNT = new Region(112, 128, 16, 16);
     public static final Region SORT_NAME = new Region(128, 128, 16, 16);
+
+    private static final Identifier FORGE = Identifier.fromNamespaceAndPath("masterforge", "textures/gui/forge_widgets.png");
+    private static final GuiSprites.NineSlice INSET = new GuiSprites.NineSlice(new Region(0, 0, 16, 16), 6, 6, 6, 6);
+    private static final GuiSprites.NineSlice SELECTED = new GuiSprites.NineSlice(new Region(16, 0, 12, 12), 4, 4, 4, 4);
+    public static final Region ANVIL = new Region(32, 0, 16, 16);
+    public static final Region READY = new Region(48, 0, 24, 16);
+    public static final Region WAITING = new Region(72, 0, 24, 16);
+
+    public static void inset(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        GuiDrawing.drawStretchedNineSlice(g, FORGE, INSET, x, y, w, h);
+    }
+
+    static final ChoiceGrid.Skin GRID_SKIN = new ChoiceGrid.Skin() {
+        @Override public void panel(GuiGraphicsExtractor g, int x, int y, int width, int height) {
+            slice(g, GuiSprites.PANEL, x, y, width, height);
+        }
+
+        @Override public void button(GuiGraphicsExtractor g, int x, int y, int size, boolean selected, boolean highlighted) {
+            choice(g, x, y, size, selected, highlighted);
+        }
+    };
+
+    public static void choice(GuiGraphicsExtractor g, int x, int y, int size, boolean selected, boolean hovered) {
+        if (selected) selected(g, x, y, size, size);
+        else slice(g, hovered ? GuiSprites.BUTTON_ACTIVE : GuiSprites.BUTTON, x, y, size, size);
+    }
+
+    public static void selected(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        GuiDrawing.drawStretchedNineSlice(g, FORGE, SELECTED, x, y, w, h);
+    }
+
+    public static void forgeIcon(GuiGraphicsExtractor g, Region sprite, int x, int y) {
+        g.blit(RenderPipelines.GUI_TEXTURED, FORGE, x, y, sprite.x(), sprite.y(),
+            sprite.width(), sprite.height(), GuiSprites.TEXTURE_WIDTH, GuiSprites.TEXTURE_HEIGHT);
+    }
 
     private MsfWidgets() {}
 

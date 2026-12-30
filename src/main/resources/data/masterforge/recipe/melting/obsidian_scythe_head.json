@@ -1,9 +1,0 @@
-{
-  "type": "masterforge:melting",
-  "ingredient": "masterforge:obsidian_scythe_head",
-  "result": {
-    "id": "masterforge:molten_obsidian",
-    "amount": 4000
-  },
-  "temperature": 974
-}

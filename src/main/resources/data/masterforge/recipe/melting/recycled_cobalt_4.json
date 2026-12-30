@@ -1,0 +1,8 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "#masterforge:recycling/cobalt_4",
+  "result": {
+    "id": "masterforge:molten_cobalt",
+    "amount": 360
+  }
+}

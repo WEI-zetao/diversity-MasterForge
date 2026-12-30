@@ -337,6 +337,34 @@
               ]
             }
           ]
+        },
+        {
+          "id": "masterforge:embossment",
+          "title": "@book.masterforge.embossment.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.embossment.body"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "masterforge:armory",
+          "title": "@book.masterforge.workshop.armory.title",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "type": "text",
+                  "text": "@book.masterforge.workshop.armory.body"
+                }
+              ]
+            }
+          ]
         }
       ]
     },
@@ -719,394 +747,11 @@
       "title": "@book.masterforge.workshop.upgrades.title",
       "entries": [
         {
-          "id": "masterforge:upgrade_socket",
-          "title": "@modifier.masterforge.socket",
+          "id": "masterforge:upgrade_catalog",
+          "title": "@book.masterforge.upgrade_catalog.title",
           "pages": [
             {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.socket"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_ability",
-          "title": "@modifier.masterforge.ability",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.ability"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_ocean",
-          "title": "@modifier.masterforge.ocean",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.ocean"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_fins",
-          "title": "@modifier.masterforge.fins",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.fins"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_harvestwidth",
-          "title": "@modifier.masterforge.harvestwidth",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.harvestwidth"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_harvestheight",
-          "title": "@modifier.masterforge.harvestheight",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.harvestheight"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_creative",
-          "title": "@modifier.masterforge.creative",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.creative"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:embossment",
-          "title": "@book.masterforge.embossment.title",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.embossment.body"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_glowing",
-          "title": "@modifier.masterforge.glowing",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.glowing"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_blasting",
-          "title": "@modifier.masterforge.blasting",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.blasting"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_diamond",
-          "title": "@modifier.masterforge.diamond",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.diamond"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_emerald",
-          "title": "@modifier.masterforge.emerald",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.emerald"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_haste",
-          "title": "@modifier.masterforge.haste",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.haste"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_sharpness",
-          "title": "@modifier.masterforge.sharpness",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.sharpness"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_reinforced",
-          "title": "@modifier.masterforge.reinforced",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.reinforced"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_fiery",
-          "title": "@modifier.masterforge.fiery",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.fiery"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_webbed",
-          "title": "@modifier.masterforge.webbed",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.webbed"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_shulking",
-          "title": "@modifier.masterforge.shulking",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.shulking"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_knockback",
-          "title": "@modifier.masterforge.knockback",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.knockback"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_necrotic",
-          "title": "@modifier.masterforge.necrotic",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.necrotic"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_luck",
-          "title": "@modifier.masterforge.luck",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.luck"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_silktouch",
-          "title": "@modifier.masterforge.silktouch",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.silktouch"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_mending_moss",
-          "title": "@modifier.masterforge.mending_moss",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.mending_moss"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_bane_of_arthopods",
-          "title": "@modifier.masterforge.bane_of_arthopods",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.bane_of_arthopods"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_smite",
-          "title": "@modifier.masterforge.smite",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.smite"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_beheading",
-          "title": "@modifier.masterforge.beheading",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.beheading"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:upgrade_soulbound",
-          "title": "@modifier.masterforge.soulbound",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.upgrade.soulbound"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "masterforge:armory",
-          "title": "@book.masterforge.workshop.armory.title",
-          "pages": [
-            {
-              "elements": [
-                {
-                  "type": "text",
-                  "text": "@book.masterforge.workshop.armory.body"
-                }
-              ]
+              "type": "masterforge:upgrade_catalog"
             }
           ]
         }

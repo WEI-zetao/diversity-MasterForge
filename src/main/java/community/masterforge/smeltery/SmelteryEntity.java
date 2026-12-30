@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import community.masterforge.MasterForge;
@@ -8,7 +9,6 @@ import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.registry.ModRecipes;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 import java.util.TreeMap;
@@ -40,6 +40,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.WorldlyContainerWrapper;
 
 public final class SmelteryEntity extends BlockEntity {
+    static final int LEGACY_MELT_COST = 62;
     static final int CAPACITY = 16;
     private static final int TANK_UNIT_MB = 144;
     private static final int MAX_FLUID = 4 * ((CAPACITY * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_WIDTH * FurnaceStructure.MAX_HEIGHT + 8) / 9) * TANK_UNIT_MB;
@@ -164,8 +165,9 @@ public final class SmelteryEntity extends BlockEntity {
                 .fieldOf("volume").forGetter(charge -> charge.volume),
             ItemStack.OPTIONAL_CODEC.fieldOf("input").forGetter(charge -> charge.input),
             Melting.TICKS.fieldOf("remaining").forGetter(charge -> charge.remaining),
-            Melting.TICKS.fieldOf("ticks").forGetter(charge -> charge.ticks),
-            Codec.intRange(0, 10000).fieldOf("temperature").forGetter(charge -> charge.temperature)
+            Melting.TICKS.optionalFieldOf("ticks", TICKS_PER_INGOT).forGetter(charge -> charge.ticks),
+            Codec.BOOL.optionalFieldOf("prepaid", true).forGetter(charge -> charge.prepaid),
+            Codec.intRange(0, 10000).optionalFieldOf("temperature", 0).forGetter(charge -> charge.temperature)
         ).apply(instance, Charge::new));
         private static final Codec<List<Charge>> LIST_CODEC = CODEC.listOf();
 
@@ -174,12 +176,14 @@ public final class SmelteryEntity extends BlockEntity {
         private final int volume;
         private final ItemStack input;
         private final int ticks;
+        private final boolean prepaid;
         private final int temperature;
         private int remaining;
         private boolean spaceBlocked;
 
-        Charge(int slot, Metal metal, int volume, ItemStack input, int remaining, int ticks, int temperature) {
+        Charge(int slot, Metal metal, int volume, ItemStack input, int remaining, int ticks, boolean prepaid, int temperature) {
             this.temperature = temperature;
+            this.prepaid = prepaid;
             this.slot = slot;
             this.metal = metal;
             this.volume = volume;
@@ -213,10 +217,11 @@ public final class SmelteryEntity extends BlockEntity {
 
     private boolean start(int slot, Metal metal, int volume, ItemStack stack, int ticks, int temperature) {
         if(volume <= 0 || volume > transferSpace()) return false;
-        addCharge(new Charge(slot, metal, volume, stack.copyWithCount(1), ticks, ticks, temperature));
+        addCharge(new Charge(slot, metal, volume, stack.copyWithCount(1), ticks, ticks, false, temperature));
         return true;
     }
 
+    @SuppressWarnings("deprecation")
     void tickStructure(net.minecraft.world.level.Level world, BlockPos pos) {
         long time = world.getGameTime();
         if(time >= nextStructureCheck || (center != null && !FurnaceStructure.chunksLoaded(world, center, width, depth))) {
@@ -339,7 +344,7 @@ public final class SmelteryEntity extends BlockEntity {
         int required;
         if(charge != null) {
             if(charge.spaceBlocked) return SmelteryMenu.NO_SPACE;
-            required = Math.max(1, charge.temperature);
+            required = charge.prepaid ? 0 : Math.max(1, charge.temperature);
         } else {
             var stack = input.getItem(slot);
             if(stack.isEmpty()) return 0;
@@ -488,6 +493,7 @@ public final class SmelteryEntity extends BlockEntity {
         tag.putInt("height", height);
         tag.putInt("width", width);
         tag.putInt("depth", depth);
+        tag.putInt("legacy_lava", legacyLava());
         tag.store("liquids", FluidStack.CODEC.listOf(),
             registries.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), visibleFluids());
         if(center != null) tag.putLong("center", center.asLong());
@@ -502,18 +508,19 @@ public final class SmelteryEntity extends BlockEntity {
         boolean completed = false;
         int minimum = Integer.MAX_VALUE;
         for(var charge : heating.values()) {
-            if(charge.volume <= available) {
+            if(!charge.prepaid && charge.volume <= available) {
                 minimum = Math.min(minimum, Math.max(1, charge.temperature));
             }
         }
         Fuel fuel = minimum == Integer.MAX_VALUE ? Fuel.NONE : currentFuel();
-        int work = heat.work(fuel, minimum);
+        int paidWork = heat.work(fuel, minimum);
         var iterator = heating.values().iterator();
         while(iterator.hasNext()) {
             Charge charge = iterator.next();
             charge.spaceBlocked = charge.volume > available;
             if(charge.spaceBlocked) continue;
-            if(work == 0 || fuel.temperature() < charge.temperature) continue;
+            if(!charge.prepaid && (paidWork == 0 || fuel.temperature() < charge.temperature)) continue;
+            int work = charge.prepaid ? 1 : paidWork;
             available -= charge.volume;
             advanced = true;
             charge.remaining -= work;
@@ -538,6 +545,7 @@ public final class SmelteryEntity extends BlockEntity {
     Fuel currentFuel() { return heat.currentFuel(); }
     int availableFuelTemperature() { return currentFuel().temperature(); }
     int storedFuel(String id) { return heat.storedFuel(id); }
+    public int legacyLava() { return heat.legacyLava(); }
     public int lavaAmount() { return heat.lavaAmount(); }
     public int lavaCapacity() { return heat.lavaCapacity(); }
     int burnTicks(Fuel fuel) { return heat.burnTicks(fuel); }
@@ -603,16 +611,19 @@ public final class SmelteryEntity extends BlockEntity {
         boolean visualOnly = in.getBooleanOr("visual_only", false);
         if(!visualOnly) {
             input.clearContent();
-            for(int i : in.getIntArray("occupied_inputs").orElseGet(() -> new int[0])) {
-                if(i < 0 || i >= input.getContainerSize()) continue;
+            // 仅首次读取没有索引的旧世界需要全量查找。
+            var indices = in.getIntArray("occupied_inputs").map(java.util.Arrays::stream)
+                .orElseGet(() -> java.util.stream.IntStream.range(0, input.getContainerSize()));
+            indices.filter(i -> i >= 0 && i < input.getContainerSize()).forEach(i -> {
                 ItemStack stack = in.read("input_" + i, ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
                 if(!stack.isEmpty()) input.setItem(i, stack, true);
-            }
+            });
         }
         width = Math.clamp(in.getIntOr("width", 3), 1, FurnaceStructure.MAX_WIDTH);
         depth = Math.clamp(in.getIntOr("depth", 3), 1, FurnaceStructure.MAX_WIDTH);
         height = Math.clamp(in.getIntOr("height", 1), 1, FurnaceStructure.MAX_HEIGHT);
         liquidTransfer.load(in, MAX_FLUID);
+        heat.loadReserve(in);
         center = in.getLong("center").map(BlockPos::of).orElse(null);
         tank = in.getLong("tank").map(BlockPos::of).orElse(null);
         if(visualOnly) return;
@@ -620,6 +631,21 @@ public final class SmelteryEntity extends BlockEntity {
         alloyEnabled = in.getBooleanOr("alloy_enabled", true);
         heating.clear();
         reservedVolume = 0;
-        in.read("heating", Charge.LIST_CODEC).ifPresent(saved -> saved.forEach(this::addCharge));
+        var savedHeating = in.read("heating", Charge.LIST_CODEC);
+        if(savedHeating.isPresent()) savedHeating.get().forEach(this::addCharge);
+        else loadLegacyCharge(in);
+    }
+
+    private void loadLegacyCharge(ValueInput in) {
+        Metal metal = Metal.read(in.getStringOr("pending", ""));
+        int remaining = Math.clamp(in.getIntOr("progress", 0), 0, TICKS_PER_INGOT);
+        int slot = Math.clamp(in.getIntOr("heating_slot", -1), -1, SmelteryMenu.MAX_INPUT - 1);
+        int units = Math.clamp(in.getIntOr("pending_amount", 1), 1, 9);
+        int volume = Math.clamp(in.getIntOr("pending_volume", units * ModFluids.INGOT), 0,
+            CAPACITY * SmelteryMenu.MAX_INPUT * TANK_UNIT_MB);
+        if(metal == null || remaining == 0 || volume == 0) return;
+        ItemStack stack = in.read("pending_input", ItemStack.OPTIONAL_CODEC)
+            .orElseGet(() -> new ItemStack(metal.ingot(), units));
+        addCharge(new Charge(slot, metal, volume, stack, remaining, TICKS_PER_INGOT, true, 0));
     }
 }

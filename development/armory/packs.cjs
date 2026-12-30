@@ -13,7 +13,7 @@ function copy(src,target,file){
 const legacy=work+'/classic/'
 const original=__dirname+'/classic/'
 try{
- const shared=['armory/materials','textures/item/material_parts/masterforge/builtin','textures/item/material_parts/fallback','textures/item/workshop_molds','textures/gui/parts','items/pack_part']
+ const shared=['armory/materials','textures/item/material_parts/masterforge/builtin','textures/item/material_parts/fallback','textures/item/workshop_molds','items/pack_part']
  for(const dir of shared)for(const f of files(source+dir))copy(source,legacy,dir+'/'+f)
  for(const dir of ['items','models/item','textures/entity/equipment/humanoid','textures/entity/equipment/humanoid_baby','textures/entity/equipment/humanoid_leggings'])fs.mkdirSync(legacy+dir,{recursive:true})
  for(const name of files(source+'models/item/armory').filter(n=>!n.startsWith('part_')&&!n.startsWith('held_')&&!n.includes('_release_')&&!/_(compact|glow|wear\d)\.json/.test(n)))
@@ -29,10 +29,19 @@ try{
    const dir=work+'/'+size+'/',target=dir+'assets/masterforge/'
    for(const file of keys)copy(size===32?legacy:source,target,file)
    // Include the current version's extra model and texture when switching over Classic.
-   if(size===16)for(const folder of ['models/item/armory','textures/item/armory'])
-     for(const file of files(source+folder))copy(source,target,folder+'/'+file)
-   if(size===16)for(const file of files(original+'items').filter(name=>!name.includes('/')))
-     copy(source,target,'models/item/inventory/'+file)
+   if(size===16){
+     copy('src/main/resources/',dir,'licenses/emendatusenigmatica.txt')
+     copy('src/main/resources/',dir,'THIRD_PARTY_NOTICES.txt')
+     for(const folder of ['models/item/armory','textures/item/armory'])
+       for(const file of files(source+folder))copy(source,target,folder+'/'+file)
+     for(const slot of ['helmet','chestplate','leggings','boots']){
+       for(const suffix of ['','_broken'])copy(source,target,'models/item/forged_'+slot+suffix+'.json')
+       for(const part of ['core','broken_core','plate','trim'])copy(source,target,'textures/item/'+slot+'/'+part+'.png')
+     }
+     const worn=JSON.parse(fs.readFileSync(source+'equipment/forged_armor.json'))
+     for(const [type,layers] of Object.entries(worn.layers))for(const layer of layers)
+       copy(source,target,'textures/entity/equipment/'+type+'/'+layer.texture.split(':')[1]+'.png')
+   }
    fs.writeFileSync(target+'armory/style.json',JSON.stringify({classic:size===32}))
    fs.writeFileSync(dir+'pack.mcmeta',JSON.stringify({pack:{min_format:[97,1],max_format:[97,1],description:'MasterForge • '+(size===32?'经典细节 32×32':'明亮像素 16×16')}}))
    const jar=process.env.JAVA_HOME?path.join(process.env.JAVA_HOME,'bin','jar'):'jar'

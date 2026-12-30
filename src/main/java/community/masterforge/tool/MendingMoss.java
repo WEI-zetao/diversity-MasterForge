@@ -41,7 +41,7 @@ public final class MendingMoss extends Item {
     }
 
     static int level(ItemStack stack) {
-        return ToolModifiers.of(stack).points(ToolModifiers.Upgrade.MENDING_MOSS);
+        return TraitLevels.of(stack).strength(ToolModifiers.Upgrade.MENDING_MOSS);
     }
 
     static int capacity(int level) {

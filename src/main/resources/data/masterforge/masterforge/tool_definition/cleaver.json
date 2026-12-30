@@ -1,0 +1,56 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:tough_handle",
+      "x": 9,
+      "y": 64,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:large_blade",
+      "x": 25,
+      "y": 36,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:large_plate",
+      "x": 47,
+      "y": 30,
+      "scale": 1,
+      "primary": false,
+      "repair": true
+    },
+    {
+      "item": "masterforge:tough_handle",
+      "x": 33,
+      "y": 58,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": true,
+  "base_stats": {
+    "attack_damage": 2.3076923,
+    "attack_speed": 0.7
+  },
+  "multipliers": {
+    "attack_damage": 1.56,
+    "durability": 2,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 2
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": true,
+  "traits": {
+    "masterforge:beheading": 2
+  }
+}

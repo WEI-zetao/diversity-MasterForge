@@ -76,11 +76,10 @@ sourceSets.main.resources.exclude('assets/masterforge/books/**',
     'assets/masterforge/models/item/overlays/**',
     'assets/masterforge/textures/item/overlays/**')
 
-// The legacy art pack builder still reads its templates. Only armor uses them in game.
-sourceSets.main.resources.exclude { entry ->
-    !entry.directory && entry.path.startsWith('assets/masterforge/') &&
-        entry.path.contains('/item/armory/') && !entry.name.startsWith('forged_') && entry.name != 'ink.png'
-}
+// Keep legacy model templates available to the optional resource pack builder.
+sourceSets.main.resources.exclude('assets/masterforge/models/item/armory/**',
+    'assets/masterforge/textures/item/armory/**',
+    'assets/masterforge/textures/item/forged_*.png')
 
 tasks.withType(Jar).configureEach {
     includeEmptyDirs = false
@@ -90,9 +89,10 @@ tasks.withType(Jar).configureEach {
 // Catch stale resource outputs and missing classes when switching between smoke and distribution builds.
 tasks.named('jar') {
     doLast {
-        def prefix = 'data/masterforge/masterforge/tool_material/'
-        def expected = file("src/main/resources/${prefix}").listFiles()
-            .findAll { it.name.endsWith('.json') }.collect { prefix + it.name }.toSet()
+        def prefixes = ['tool_material', 'tool_definition'].collect { "data/masterforge/masterforge/$it/".toString() }
+        def expected = prefixes.collectMany { prefix ->
+            file("src/main/resources/$prefix").listFiles().findAll { it.name.endsWith('.json') }.collect { prefix + it.name }
+        }.toSet()
         new java.util.zip.ZipFile(archiveFile.get().asFile).withCloseable { zip ->
             for (entry in ['community/masterforge/MasterForge.class',
                            'community/masterforge/tool/OceanUpgrade.class',
@@ -112,7 +112,7 @@ tasks.named('jar') {
                 zip.getEntry('data/masterforge/diversitycore/books/workshop.json')) {
                 throw new GradleException('Legacy guide content in distribution')
             }
-            if (zip.entries().any { it.name.contains('/item/material_parts/') || it.name.contains('/item/armory/held_') }) {
+            if (zip.entries().any { it.name.contains('/item/material_parts/') || it.name.contains('/item/armory/') }) {
                 throw new GradleException('Obsolete item assets in distribution. Run cleanProcessResources before build.')
             }
             def fixtures = fileTree('tests').matching { include '**/*.java' }.files
@@ -121,9 +121,11 @@ tasks.named('jar') {
                     fixtures.contains(entry.name.substring(entry.name.lastIndexOf('/') + 1)) }) {
                 throw new GradleException('Test fixtures leaked into the distribution')
             }
-            def actual = zip.entries().findAll { it.name.startsWith(prefix) && it.name.endsWith('.json') }
+            def actual = zip.entries().findAll { entry ->
+                prefixes.any { entry.name.startsWith(it) } && entry.name.endsWith('.json')
+            }
                 .collect { it.name }.toSet()
-            if (actual != expected) throw new GradleException("Stale or missing tool materials in ${archiveFileName.get()}")
+            if (actual != expected) throw new GradleException("Stale or missing tool materials or definitions in ${archiveFileName.get()}")
         }
     }
 }

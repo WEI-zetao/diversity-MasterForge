@@ -33,21 +33,21 @@ public final class AssemblyRecipe extends CustomRecipe {
     }
 
     private static ToolComposition composition(CraftingInput input, ToolType type) {
-        if(input.ingredientCount() != type.parts.size()) return null;
-        var materials = new Material[type.parts.size()];
+        if(input.ingredientCount() != type.parts().size()) return null;
+        var materials = new Material[type.parts().size()];
         for(int slot = 0; slot < input.size(); slot++) {
             ItemStack stack = input.getItem(slot);
             if(stack.isEmpty()) continue;
             if(!(stack.getItem() instanceof ToolPartItem part)) return null;
             int index = 0;
-            while(index < materials.length && (materials[index] != null || type.parts.get(index) != part.kind)) index++;
+            while(index < materials.length && (materials[index] != null || type.parts().get(index) != part.kind)) index++;
             if(index == materials.length) return null;
             materials[index] = ToolPartItem.materialOf(stack, part.material);
             if(!part.kind.supports(materials[index])) return null;
         }
         var composition = new ToolComposition(materials[1], materials[0], materials.length > 2 ? materials[2] : materials[0],
                 materials.length > 3 ? java.util.Optional.of(materials[3]) : java.util.Optional.empty());
-        return ToolModifiers.EMPTY.fits(composition) ? composition : null;
+        return ToolModifiers.EMPTY.fits(ToolStacks.toolItem(type).getDefaultInstance(), composition) ? composition : null;
     }
 
     @Override

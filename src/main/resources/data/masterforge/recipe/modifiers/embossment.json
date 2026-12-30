@@ -1,0 +1,23 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:embossment",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "none",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/embossment/green_slime_crystal",
+        "#masterforge:modifier_materials/embossment/blue_slime_crystal",
+        "#masterforge:modifier_materials/embossment/magma_slime_crystal",
+        "#c:storage_blocks/gold"
+      ],
+      "points": 1
+    }
+  ],
+  "part": "#masterforge:modifier_materials/embossment_parts"
+}

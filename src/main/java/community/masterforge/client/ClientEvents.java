@@ -18,7 +18,7 @@ public final class ClientEvents {
         ClientScreens.register(bus);
         ClientRenderers.register(bus);
         ArmoryClient.register(bus, container);
-        community.masterforge.tool.ModularTool.setTooltipDetails(() ->
+        community.masterforge.tool.ModularEquipment.setTooltipDetails(() ->
             com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_LSHIFT)
             || com.mojang.blaze3d.platform.InputConstants.isKeyDown(com.mojang.blaze3d.platform.InputConstants.KEY_RSHIFT));
         bus.addListener((net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent event) -> event.register(NIGHT_VISION));

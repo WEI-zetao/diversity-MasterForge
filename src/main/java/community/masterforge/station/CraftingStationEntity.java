@@ -60,11 +60,18 @@ public final class CraftingStationEntity extends BlockEntity {
         super.loadAdditional(in);
         var items = grid.getItems();
         items.clear();
-        for(var entry : in.childrenListOrEmpty("items")) {
-            int slot = entry.getIntOr("slot", -1);
-            if(slot < 0 || slot >= items.size() || !items.get(slot).isEmpty()) continue;
-            entry.read("stack", ItemStack.CODEC).ifPresent(stack -> items.set(slot, stack));
-        }
+        in.childrenList("items").ifPresentOrElse(entries -> {
+            for(var entry : entries) {
+                int slot = entry.getIntOr("slot", -1);
+                if(slot < 0 || slot >= items.size() || !items.get(slot).isEmpty()) continue;
+                entry.read("stack", ItemStack.CODEC).ifPresent(stack -> items.set(slot, stack));
+            }
+        }, () -> {
+            // Older saves stored all nine slots in order, including empty stacks.
+            var legacy = in.read("grid", ItemStack.OPTIONAL_CODEC.listOf()).orElse(java.util.List.of());
+            for(int slot = 0; slot < Math.min(items.size(), legacy.size()); slot++)
+                items.set(slot, legacy.get(slot));
+        });
         grid.setChanged();
     }
 

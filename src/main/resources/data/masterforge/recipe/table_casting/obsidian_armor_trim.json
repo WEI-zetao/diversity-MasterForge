@@ -1,0 +1,13 @@
+{
+  "type": "masterforge:table_casting",
+  "fluid": {
+    "ingredient": "masterforge:molten_obsidian",
+    "amount": 500
+  },
+  "result": {
+    "id": "masterforge:obsidian_armor_trim"
+  },
+  "time": 87,
+  "mold": "masterforge:armor_trim_cast",
+  "consume_mold": false
+}

@@ -47,13 +47,13 @@ public final class ModularProjectile extends AbstractArrow {
 
     private void updateAppearanceAndFlight() {
         ItemStack ammo = getPickupItemStackOrigin();
-        entityData.set(FINS, ToolModifiers.of(ammo).points(ToolModifiers.Upgrade.FINS) > 0);
+        entityData.set(FINS, TraitLevels.of(ammo).strength(ToolModifiers.Upgrade.FINS) > 0);
         entityData.set(THROWN_ITEM, ammo.is(ModItems.SHURIKEN.get()) ? ammo.copy() : ItemStack.EMPTY);
         var material = ammo.get(ModDataComponents.COMPOSITION.get());
         byte flight = 0;
         if(material != null && !ammo.is(ModItems.SHURIKEN.get())) {
-            if(ProjectileMaterials.hasShaftTrait(ammo, material, Material.BLAZE)) flight = 1;
-            else if(ProjectileMaterials.hasShaftTrait(ammo, material, Material.END_ROD)) flight = 2;
+            if(TraitLevels.of(ammo).rank("hovering") > 0) flight = 1;
+            else if(TraitLevels.of(ammo).rank("endspeed") > 0) flight = 2;
         }
         entityData.set(FLIGHT, flight);
     }
@@ -79,8 +79,7 @@ public final class ModularProjectile extends AbstractArrow {
     @Override protected void onHitEntity(net.minecraft.world.phys.EntityHitResult hit) {
         if(!(hit.getEntity() instanceof net.minecraft.world.entity.monster.Enderman enderman)
             || !(level() instanceof net.minecraft.server.level.ServerLevel server)
-            || ammoComposition() == null || !(MaterialTraits.has(ammoStack(), ammoComposition(), Material.ENDSTONE)
-                || MaterialTraits.head(ammoStack(), ammoComposition(), Material.ENDSTONE))) {
+            || ammoComposition() == null || TraitLevels.of(ammoStack()).rank("enderference") == 0) {
             super.onHitEntity(hit);
             return;
         }
@@ -104,8 +103,7 @@ public final class ModularProjectile extends AbstractArrow {
     }
 
     @Override protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
-        var composition = getPickupItemStackOrigin().get(ModDataComponents.COMPOSITION.get());
-        if(!level().isClientSide() && ProjectileMaterials.hasShaftTrait(ammoStack(), composition, Material.REED)
+        if(!level().isClientSide() && TraitLevels.of(ammoStack()).rank("breakable") > 0
             && getRandom().nextBoolean()) {
             discard();
             return;

@@ -1,0 +1,16 @@
+{
+  "ingredient": "minecraft:string",
+  "parts": [
+    "masterforge:bowstring"
+  ],
+  "color": 16777215,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "handle_multiplier": 1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "traits": []
+}

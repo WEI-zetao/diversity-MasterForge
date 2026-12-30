@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlockEntities;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModFluids;
@@ -43,9 +44,8 @@ public final class FoundryPortBlock extends Block implements EntityBlock {
 
     private static final java.util.Map<Direction, net.minecraft.world.phys.shapes.VoxelShape> FAUCET_SHAPES =
         net.minecraft.world.phys.shapes.Shapes.rotateHorizontal(net.minecraft.world.phys.shapes.Shapes.or(
-            box(3, 3, 15, 13, 11, 16), box(4, 4, 10, 12, 6, 15),
-            box(4, 6, 10, 6, 10.5, 15), box(10, 6, 10, 12, 10.5, 15),
-            box(5, 3.5, 11, 11, 4, 15)));
+            box(4, 4, 10, 12, 6, 16), box(4, 6, 10, 6, 10, 16),
+            box(10, 6, 10, 12, 10, 16)));
 
     @Override protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, BlockGetter level,
             BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {

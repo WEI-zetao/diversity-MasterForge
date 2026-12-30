@@ -56,8 +56,8 @@ final class PlaneMining {
         if(tool.type == ToolType.LUMBERAXE && LumberChopping.start(player, held, target.pos(), event.getState())) return;
         float originalHardness = event.getState().getDestroySpeed(level, target.pos());
         float originalSpeed = held.getDestroySpeed(event.getState());
-        var modifiers = ToolModifiers.of(held);
-        int originalSize = tool.type.miningDepth > 0 ? 3 : 1;
+        var modifiers = TraitLevels.of(held);
+        int originalSize = tool.type.miningDepth() > 0 ? 3 : 1;
         int width = originalSize + modifiers.additionalWidth(tool.type);
         int height = originalSize + modifiers.additionalHeight(tool.type);
         Direction.Axis normal = target.face().getAxis();
@@ -65,7 +65,7 @@ final class PlaneMining {
         Direction.Axis horizontal = normal != Direction.Axis.X && vertical != Direction.Axis.X ? Direction.Axis.X : Direction.Axis.Z;
         int firstWidth = startOffset(width, target, horizontal);
         int firstHeight = startOffset(height, target, vertical);
-        for(int depth = 0; depth < Math.max(1, tool.type.miningDepth); depth++) {
+        for(int depth = 0; depth < Math.max(1, tool.type.miningDepth()); depth++) {
             BlockPos center = target.pos().relative(target.face().getOpposite(), depth);
             for(int u = firstWidth; u < firstWidth + width; u++) {
                 for(int v = firstHeight; v < firstHeight + height; v++) {
@@ -85,12 +85,12 @@ final class PlaneMining {
     }
 
     private static boolean hasArea(ItemStack tool, ToolType type) {
-        var modifiers = ToolModifiers.of(tool);
-        return type.mineable != null && (type.miningDepth > 0 || modifiers.additionalWidth(type) > 0 || modifiers.additionalHeight(type) > 0);
+        var modifiers = TraitLevels.of(tool);
+        return !type.mineable().isEmpty() && (type.miningDepth() > 0 || modifiers.additionalWidth(type) > 0 || modifiers.additionalHeight(type) > 0);
     }
 
     private static boolean canMine(net.minecraft.world.level.block.state.BlockState state, ToolType type) {
-        return state.is(type.mineable) || type == ToolType.MATTOCK && state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL);
+        return type.mineable().stream().anyMatch(state::is);
     }
 
     private static int startOffset(int size, Target target, Direction.Axis axis) {

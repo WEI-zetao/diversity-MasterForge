@@ -1,6 +1,7 @@
 package community.masterforge.smeltery;
 
 import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModFluids.Metal;
 import java.util.List;
 import java.util.ArrayList;
 import net.minecraft.world.level.storage.ValueInput;
@@ -51,13 +52,25 @@ final class SmelteryLiquids extends FluidStacksResourceHandler {
         liquidOrder.clear();
         for(int index = 0; index < MATERIALS.length; index++) stacks.set(index, FluidStack.EMPTY);
         long space = maxVolume;
-        for(var stack : in.read("liquids", FluidStack.CODEC.listOf()).orElse(List.of())) {
+        var saved = in.read("liquids", FluidStack.CODEC.listOf());
+        if(saved.isEmpty()) {
+            for(Metal metal : MATERIALS) {
+                int units = Math.clamp(in.getIntOr(metal.id(), 0), 0, SmelteryEntity.CAPACITY * SmelteryMenu.MAX_INPUT);
+                int remainder = Math.clamp(in.getIntOr(metal.id() + "_remainder", 0), 0, ModFluids.INGOT - 1);
+                int volume = (int)Math.min(space, (long)units * ModFluids.INGOT + remainder);
+                if(volume > 0) restore(metal, volume);
+                space -= volume;
+            }
+        }
+        for(var stack : saved.orElse(List.of())) {
             Metal metal = ModFluids.metal(stack.getFluid());
             if(metal == null || amountMb(metal) != 0 || space <= 0) continue;
             int volume = (int)Math.min(space, stack.getAmount());
             restore(metal, volume);
             space -= volume;
         }
+        Metal preferred = Metal.read(in.getStringOr("selected", ""));
+        if(preferred != null && liquidOrder.remove(preferred)) liquidOrder.addFirst(preferred);
     }
 
     public Metal selected() {

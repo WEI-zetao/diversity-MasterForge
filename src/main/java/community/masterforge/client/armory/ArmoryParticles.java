@@ -2,6 +2,7 @@ package community.masterforge.client.armory;
 
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.tool.ModularTool;
+import community.masterforge.tool.TraitLevels;
 import community.masterforge.tool.ToolModifiers;
 import community.masterforge.tool.ToolType;
 import net.minecraft.client.Minecraft;
@@ -45,7 +46,7 @@ final class ArmoryParticles {
             && (tool.type == ToolType.CLEAVER || tool.type == ToolType.HAMMER || tool.type == ToolType.SCYTHE
                 || tool.type == ToolType.LUMBERAXE);
         boolean charging = tool.type.isBow() && player.getUseItem()==stack && player.tickCount % 5 == 0;
-        boolean enchanted = material.glow()!=0 || ToolModifiers.of(stack).points(ToolModifiers.Upgrade.FIERY)>0;
+        boolean enchanted = material.glow()!=0 || TraitLevels.of(stack).points(ToolModifiers.Upgrade.FIERY)>0;
         if(!trail && !(ArmoryVisuals.PARTICLES.get() && (repaired || snapped || charging ||
                 !broken && enchanted && player.isSwinging() && player.tickCount % 4 == 0))) return;
         Vec3 forward = player.getLookAngle();

@@ -22,13 +22,10 @@ public record PartStats(
     List<Integer> coreArmor,
     float coreToughness,
     float coreResistance,
-    Optional<Float> liningDurability) {
+    Optional<Float> trimDurability) {
     static final PartStats DEFAULT = new PartStats(
         0F, 0F, 0F, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(), 0F,
         0F, 0F, Optional.empty(), List.of(), List.of(), 0F, 0F, Optional.empty());
-    static final PartStats IRON = new PartStats(
-        0F, 0F, 0F, Optional.of(250), Optional.of(-.2F), Optional.of(.1F), Optional.of(0F), 0F,
-        .1F, 0F, Optional.of(2F), List.of(165, 240, 225, 195), List.of(2, 5, 4, 2), 0F, 0F, Optional.of(.05F));
 
     static final Codec<PartStats> CODEC = RecordCodecBuilder.create(fields -> fields.group(
         Codec.floatRange(-0.99F, 100).optionalFieldOf("handle_damage", 0F).forGetter(PartStats::damage),
@@ -46,6 +43,6 @@ public record PartStats(
         Codec.intRange(0, 1000000).listOf(4, 4).optionalFieldOf("core_armor", List.of()).forGetter(PartStats::coreArmor),
         Codec.floatRange(-0.99F, 100).optionalFieldOf("core_toughness", 0F).forGetter(PartStats::coreToughness),
         Codec.floatRange(0, 1).optionalFieldOf("core_resistance", 0F).forGetter(PartStats::coreResistance),
-        Codec.floatRange(-0.99F, 100).optionalFieldOf("lining_durability").forGetter(PartStats::liningDurability)
+        PackMaterial.renamedStat(Codec.floatRange(-0.99F, 100), "trim_durability", "lining_durability").forGetter(PartStats::trimDurability)
     ).apply(fields, PartStats::new));
 }

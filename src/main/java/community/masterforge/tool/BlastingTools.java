@@ -40,6 +40,6 @@ final class BlastingTools {
 
     private static int strength(ItemStack stack) {
         return stack.getItem() instanceof ModularTool && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false)
-            ? ToolModifiers.of(stack).points(ToolModifiers.Upgrade.BLASTING) : 0;
+            ? TraitLevels.of(stack).strength(ToolModifiers.Upgrade.BLASTING) : 0;
     }
 }

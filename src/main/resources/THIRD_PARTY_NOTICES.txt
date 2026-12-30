@@ -44,3 +44,15 @@ Copyright (c) 2022 SlimeKnights. See licenses/tconstruct-1.20.1.txt.
 
 Material-specific armor part icons multiply the upstream grayscale sprites
 by the existing MasterForge material colors.
+
+Emendatus Enigmatica armor
+
+The forged equipment masks are adapted from Emendatus
+Enigmatica 1.21.1-2.2.0-alpha-3 by Ridanisaurus, Kanzaji and contributors.
+Source: https://github.com/Ridanisaurus/Emendatus-Enigmatica
+The mod declares the MIT License in META-INF/neoforge.mods.toml.
+See licenses/emendatusenigmatica.txt.
+
+MasterForge splits the five original shades into core, plating and trim,
+remaps the UVs for baby humanoids and adds a separate area for raised armor.
+The original masks are in development/armory/emendatusenigmatica.

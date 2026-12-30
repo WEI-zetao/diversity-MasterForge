@@ -1,0 +1,45 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:handle",
+      "x": 12,
+      "y": 62,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:small_blade",
+      "x": 48,
+      "y": 26,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:handle",
+      "x": 30,
+      "y": 44,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 1,
+    "attack_speed": 1.6
+  },
+  "multipliers": {
+    "attack_damage": 1,
+    "durability": 1.1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": true
+}

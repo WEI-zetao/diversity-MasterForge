@@ -1,0 +1,27 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:luck",
+  "targets": [
+    "#masterforge:modifiable/non_bow"
+  ],
+  "max_level": 3,
+  "per_level": 60,
+  "slot": "upgrade",
+  "once": true,
+  "increment": 60,
+  "require_full": true,
+  "variants": [
+    {
+      "inputs": [
+        "#c:gems/lapis"
+      ],
+      "points": 1
+    },
+    {
+      "inputs": [
+        "#c:storage_blocks/lapis"
+      ],
+      "points": 9
+    }
+  ]
+}

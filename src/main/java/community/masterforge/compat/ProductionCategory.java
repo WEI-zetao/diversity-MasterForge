@@ -3,7 +3,7 @@ package community.masterforge.compat;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids;
 import community.masterforge.registry.ModItems;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import java.util.List;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
@@ -27,7 +27,27 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     }
 
     record Entry(Identifier id, ItemStack template, List<ItemStack> materials, ItemStack result, ItemStack offcut,
-                 ItemStack catalyst, List<Liquid> liquids, Liquid liquidResult, List<ItemStack> required, int heatingTicks) {
+                 ItemStack catalyst, List<Liquid> liquids, Liquid liquidResult, List<ItemStack> required, int heatingTicks,
+                 List<Entry> variants) {
+        Entry(Identifier id, ItemStack template, List<ItemStack> materials, ItemStack result, ItemStack offcut,
+              ItemStack catalyst, List<Liquid> liquids, Liquid liquidResult, List<ItemStack> required, int heatingTicks) {
+            this(id, template, materials, result, offcut, catalyst, liquids, liquidResult, required, heatingTicks, List.of());
+        }
+
+        boolean embossment() {
+            return !variants.isEmpty() && result.has(community.masterforge.registry.ModDataComponents.EMBOSSMENT.get());
+        }
+
+        int extraSlots() {
+            return variants.isEmpty() ? 0 : variants.getFirst().required.size();
+        }
+
+        static Entry cycling(Identifier id, List<Entry> variants) {
+            var first = variants.getFirst();
+            return new Entry(id, first.template, first.materials, first.result, ItemStack.EMPTY, first.catalyst,
+                List.of(), null, List.of(), 0, List.copyOf(variants));
+        }
+
         Entry(Identifier id, ItemStack template, List<ItemStack> materials, ItemStack result, ItemStack offcut) {
             this(id, template, materials, result, offcut, ItemStack.EMPTY);
         }
@@ -53,7 +73,6 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
         }
     }
 
-    static final IRecipeType<Entry> ARMOR = IRecipeType.create(MasterForge.MOD_ID, "armor_forge", Entry.class);
     static final IRecipeType<Entry> UPGRADE = IRecipeType.create(MasterForge.MOD_ID, "tool_upgrade", Entry.class);
     static final IRecipeType<Entry> MELTING = IRecipeType.create(MasterForge.MOD_ID, "melting", Entry.class);
     static final IRecipeType<Entry> ALLOY = IRecipeType.create(MasterForge.MOD_ID, "alloying", Entry.class);
@@ -101,13 +120,17 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     @Override public int getWidth() { return 146; }
     @Override public int getHeight() {
         if (type == ALLOY) return ALLOY_HEIGHT + 8;
-        if (type == ARMOR || type == UPGRADE) return 48;
+        if (type == UPGRADE) return 48;
         return type == MELTING ? 42 : 28;
     }
     @Override public IDrawable getIcon() { return icon; }
     @Override public Identifier getIdentifier(Entry entry) { return entry.id(); }
 
     @Override public void setRecipe(IRecipeLayoutBuilder builder, Entry entry, IFocusGroup focuses) {
+        if (!entry.variants().isEmpty()) {
+            cyclingRecipe(builder, entry);
+            return;
+        }
         if(!entry.required().isEmpty()) {
             builder.addInputSlot(12, 5).setStandardSlotBackground().add(entry.template());
             builder.addInputSlot(32, 5).setStandardSlotBackground().addItemStacks(entry.materials());
@@ -150,6 +173,29 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
         }
     }
 
+    private static void cyclingRecipe(IRecipeLayoutBuilder builder, Entry entry) {
+        int extras = entry.extraSlots();
+        boolean rows = extras > 2 || entry.embossment();
+        int x = rows ? 25 : 25 - extras * 10;
+        int y = rows ? 5 : 15;
+        var tool = builder.addInputSlot(x, y).setStandardSlotBackground();
+        var material = builder.addInputSlot(x + 20, y).setStandardSlotBackground();
+        var result = builder.addOutputSlot(rows ? 114 : 103 + extras * 10, 15).setOutputSlotBackground();
+        var first = entry.variants().getFirst();
+        if (!entry.embossment()) material.add(first.materials().getFirst());
+        for (int i = 0; i < extras; i++) {
+            builder.addInputSlot((rows ? 5 : x + 42) + i * 20, rows ? 26 : 15)
+                .setStandardSlotBackground().add(first.required().get(i));
+        }
+        for (var variant : entry.variants()) {
+            tool.add(variant.template());
+            if (entry.embossment()) material.add(variant.materials().getFirst());
+            result.add(variant.result());
+        }
+        if (entry.embossment()) builder.createFocusLink(tool, material, result);
+        else builder.createFocusLink(tool, result);
+    }
+
     private static void fluidSlot(mezz.jei.api.gui.builder.IRecipeSlotBuilder slot, Liquid liquid) {
         slot.setFluidRenderer(liquid.amount(), true, 16, 16);
         addFluids(slot, liquid);
@@ -160,6 +206,15 @@ final class ProductionCategory implements IRecipeCategory<ProductionCategory.Ent
     }
 
     @Override public void draw(Entry entry, IRecipeSlotsView slots, GuiGraphicsExtractor graphics, double mx, double my) {
+        if (entry.embossment() || entry.extraSlots() > 2) {
+            arrow.draw(graphics, 85, 14);
+            return;
+        }
+        if (!entry.variants().isEmpty()) {
+            int extras = entry.extraSlots();
+            arrow.draw(graphics, 71 + extras * 10, 14);
+            return;
+        }
         if(!entry.required().isEmpty()) {
             arrow.draw(graphics, 85, 14);
             return;

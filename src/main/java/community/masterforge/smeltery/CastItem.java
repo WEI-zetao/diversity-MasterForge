@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.tool.ToolPartItem.Kind;
 import net.minecraft.world.item.Item;
 

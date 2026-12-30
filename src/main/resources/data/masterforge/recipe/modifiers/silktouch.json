@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:silktouch",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/silktouch/silky_jewel"
+      ],
+      "points": 1
+    }
+  ]
+}

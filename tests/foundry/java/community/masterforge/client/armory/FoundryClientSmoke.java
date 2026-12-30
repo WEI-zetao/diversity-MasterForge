@@ -1,12 +1,20 @@
 package community.masterforge.client.armory;
 
 import community.masterforge.MasterForge;
+import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModDataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import community.masterforge.tool.ToolModifiers;
+import community.masterforge.tool.ToolType;
+import community.masterforge.tool.Material;
+import community.masterforge.tool.ModularArmor;
+import community.masterforge.registry.ModParts;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.tool.ToolPartItem.Kind;
+import net.aquiferic.diversitycore.util.Chroma;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -19,13 +27,29 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = "masterforge", value = Dist.CLIENT)
 public final class FoundryClientSmoke {
-    private static int jadeWait;
+    private static int worldWait;
+    private static boolean armorChecked;
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         var game = Minecraft.getInstance();
         if(!Boolean.getBoolean("masterforge.foundryClientSmoke") || !game.isGameLoadFinished() || !game.isRunning()) return;
+        if(Boolean.getBoolean("masterforge.armorJei")) {
+            if(game.gui.screen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen screen)
+                screen.onClose();
+            if(++worldWait > 900) throw new AssertionError("JEI world not ready: " + game.gui.screen());
+            if (game.level == null || game.player == null) return;
+            if (!armorChecked) {
+                if (!community.masterforge.compat.GalleryJei.checkArmor()) return;
+                verifyArmorModels();
+                verifyArmorPalette(game);
+                armorChecked = true;
+            }
+            if (Boolean.getBoolean("masterforge.armorPreview")) ArmorPreview.advance(game);
+            else game.stop();
+            return;
+        }
         if(Boolean.getBoolean("masterforge.jadeWorld")) {
-            if(++jadeWait > 800) throw new AssertionError("Jade world not loaded: " + game.gui.screen());
+            if(++worldWait > 800) throw new AssertionError("Jade world not loaded: " + game.gui.screen());
             if(game.level == null || game.player == null) return;
             community.masterforge.compat.JadeViewCheck.verify();
             game.stop();
@@ -39,6 +63,13 @@ public final class FoundryClientSmoke {
             if(metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK || ModFluids.isIslandSlime(metal)) continue;
             var fluid = ModFluids.source(metal);
             var model = game.getModelManager().getFluidStateModelSet().get(fluid.defaultFluidState());
+            if (metal == Metal.BLOOD) {
+                // Blood uses DiversityCore's tinted thin fluid, outside the molten metal atlas.
+                if (!model.stillMaterial().sprite().contents().name().equals(Identifier.parse("diversitycore:block/fluid/thin_fluid_still"))
+                        || !model.flowingMaterial().sprite().contents().name().equals(Identifier.parse("diversitycore:block/fluid/thin_fluid_flow")))
+                    throw new AssertionError("Missing thin fluid sprites for blood");
+                continue;
+            }
             for(var sprite : java.util.List.of(model.stillMaterial().sprite(), model.flowingMaterial().sprite())) {
                 var sheet = sprite.contents();
                 if(!sheet.isAnimated() || !sheet.name().getPath().startsWith("block/molten/" + metal.id() + "_"))
@@ -51,7 +82,6 @@ public final class FoundryClientSmoke {
         System.out.println("CHROMA FLUID ATLAS PASSED");
         if(game.options.languageCode.equals("en_us")) community.masterforge.client.screen.FluidAmountCheck.verify();
         verifyPaletteItems(game);
-        verifyArmorModels();
         var gui = net.minecraft.world.item.ItemDisplayContext.GUI;
         for (var id : java.util.List.of("rose_gold_ingot", "rose_gold_nugget", "raw_cobalt"))
             verifyPaletteModel(game, id, gui, "item/" + id);
@@ -79,15 +109,98 @@ public final class FoundryClientSmoke {
         game.stop();
     }
 
+    private static final class ItemColors extends net.minecraft.client.renderer.item.ItemStackRenderState {
+        LayerRenderState layer;
+
+        @Override public LayerRenderState newLayer() { return layer = super.newLayer(); }
+
+        ItemColors(Minecraft game, ItemStack stack) {
+            game.getModelManager().getItemModel(BuiltInRegistries.ITEM.getKey(stack.getItem())).update(this, stack,
+                game.getItemModelResolver(), net.minecraft.world.item.ItemDisplayContext.GUI, game.level, null, 0);
+        }
+    }
+
+    private static void verifyArmorPalette(Minecraft game) {
+        var finish = ArmoryVisuals.finish(Material.MANYULLYN);
+        if (Chroma.parse(finish.shadow()).hue() >= Chroma.parse(finish.base()).hue())
+            throw new AssertionError("Expected Manyullyn shadows to shift toward blue");
+        EquipmentClientInfo equipment;
+        var resource = Identifier.fromNamespaceAndPath("masterforge", "equipment/forged_armor.json");
+        try (var reader = game.getResourceManager().getResourceOrThrow(resource).openAsReader()) {
+            equipment = EquipmentClientInfo.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+                com.google.gson.JsonParser.parseReader(reader)).getOrThrow();
+        } catch (java.io.IOException e) {
+            throw new AssertionError(e);
+        }
+        var parts = java.util.List.of("core", "plate", "trim");
+        var materials = java.util.List.of(Material.IRON, Material.MANYULLYN, Material.WOOD);
+        // Compare with the actual sword blade in the same tick, including animated highlights.
+        var blades = materials.stream().map(material -> new ItemColors(game,
+            ArmorPreview.sampleTool(ToolType.SWORD, material, material, material)).layer.tintLayers()).toList();
+        for (int index = 0; index < ModularArmor.CORES.size(); index++) {
+            var stack = ModularArmor.assembleAtStation(net.minecraft.world.item.crafting.CraftingInput.of(3, 1,
+                java.util.List.of(ModParts.part(materials.get(0), ModularArmor.CORES.get(index)),
+                    ModParts.part(materials.get(1), Kind.ARMOR_PLATING), ModParts.part(materials.get(2), Kind.ARMOR_TRIM))), index);
+            var extension = net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(stack);
+            ArmorGlintCheck.verify(game, equipment, stack.copy());
+            for (var type : java.util.List.of(EquipmentClientInfo.LayerType.HUMANOID,
+                    EquipmentClientInfo.LayerType.HUMANOID_BABY, EquipmentClientInfo.LayerType.HUMANOID_LEGGINGS)) {
+                var layers = equipment.getLayers(type);
+                var seen = new java.util.HashSet<String>();
+                for (int i = 0; i < layers.size(); i++) {
+                    var layer = layers.get(i);
+                    if (game.getResourceManager().getResource(layer.getTextureLocation(type)).isEmpty())
+                        throw new AssertionError("Missing armor texture " + layer.getTextureLocation(type));
+                    var path = layer.textureId().getPath().split("/");
+                    int part = parts.indexOf(path[1]);
+                    int shade = Integer.parseInt(path[2]);
+                    int worn = extension.getArmorLayerTintColor(stack, layer, i, 0);
+                    int expected = blades.get(part).getInt(5 + shade);
+                    if (worn != expected || (worn >>> 24) == 0)
+                        throw new AssertionError("Wrong worn tint " + layer);
+                    seen.add(path[1]);
+                }
+                if (!seen.containsAll(parts)) throw new AssertionError("Missing worn armor parts in " + type);
+            }
+            for (boolean broken : new boolean[]{false, true}) {
+                stack.set(ModDataComponents.BROKEN.get(), broken);
+                var state = new ItemColors(game, stack);
+                var particle = state.pickParticleMaterial(net.minecraft.util.RandomSource.create(0));
+                String expected = broken ? "/broken_core" : "/core";
+                if (particle == null || !particle.sprite().contents().name().getPath().endsWith(expected)
+                        || state.layer.tintLayers().size() != 15) throw new AssertionError("Wrong armor model " + stack);
+                for (int i = 0; i < 3; i++) {
+                    var colors = new java.util.HashSet<Integer>();
+                    for (int shade = 0; shade < 5; shade++) {
+                        int color = state.layer.tintLayers().getInt(i * 5 + shade);
+                        if (color != blades.get(i).getInt(5 + shade))
+                            throw new AssertionError("Wrong armor palette " + stack + " layer " + i + " shade " + shade);
+                        colors.add(color & 0xffffff);
+                    }
+                    if (colors.size() != 5 || !colors.contains(ArmoryVisuals.finish(materials.get(i)).base()))
+                        throw new AssertionError("Expected five tones including the material base " + colors);
+                }
+            }
+        }
+        System.out.println("ARMOR_PALETTE_CHECK_PASSED");
+    }
+
     private static void verifyArmorModels() {
         var upgrades = new java.util.EnumMap<ToolModifiers.Upgrade, Integer>(ToolModifiers.Upgrade.class);
         for(var upgrade : ToolModifiers.Upgrade.values()) upgrades.put(upgrade, 1);
         for(var slot : java.util.List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
-            var mods = new ToolModifiers(upgrades);
-            var base = ForgedShells.model(ToolModifiers.EMPTY, slot);
-            var upgraded = ForgedShells.model(mods, slot);
-            if((ArmoryVisuals.ARMOR.get() && base == upgraded) || upgraded != ForgedShells.model(mods, slot))
+            var stack = new ItemStack(switch (slot) {
+                case HEAD -> ModItems.FORGED_HELMET.get();
+                case CHEST -> ModItems.FORGED_CHESTPLATE.get();
+                case LEGS -> ModItems.FORGED_LEGGINGS.get();
+                case FEET -> ModItems.FORGED_BOOTS.get();
+                default -> throw new AssertionError(slot);
+            });
+            var base = ForgedShells.model(stack, slot);
+            stack.set(ModDataComponents.MODIFIERS.get(), new ToolModifiers(upgrades));
+            var upgraded = ForgedShells.model(stack, slot);
+            if((ArmoryVisuals.ARMOR.get() && base == upgraded) || upgraded != ForgedShells.model(stack, slot))
                 throw new AssertionError("Wrong armor cache key for " + slot);
         }
         System.out.println("ARMOR MODELS PASSED");
@@ -125,6 +238,13 @@ public final class FoundryClientSmoke {
             verifyPaletteModel(game, "pack_part/" + kind.id(), net.minecraft.world.item.ItemDisplayContext.GUI, "item/parts/");
         }
         verifyPaletteModel(game, "iron_axe_head", net.minecraft.world.item.ItemDisplayContext.GUI, "item/parts/axe_head");
+        // Include legacy limbs that cannot be crafted or found in the creative tab.
+        for (var material : Material.values()) {
+            if (material.hasStaticPart(Kind.BOW_LIMB)) {
+                verifyPaletteModel(game, material.id + "_bow_limb", net.minecraft.world.item.ItemDisplayContext.GUI,
+                    "item/parts/bow_limb");
+            }
+        }
         var colors = new java.util.HashSet<Integer>();
         for (int shade = 0; shade < 5; shade++) {
             colors.add(new ToolMaterialTint(2, -1, 0, shade).calculate(ItemStack.EMPTY, null, null));

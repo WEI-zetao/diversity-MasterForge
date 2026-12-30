@@ -28,13 +28,13 @@ final class ModifierCombat {
     private ModifierCombat() {}
 
     static float damageBonus(ItemStack weapon, LivingEntity target) {
-        var modifiers = ToolModifiers.of(weapon);
+        var modifiers = TraitLevels.of(weapon);
         float extra = 0F;
         if(target.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)) {
-            extra += modifiers.points(BANE) * (7F / BANE.perLevel);
+            extra += modifiers.strength(BANE) * (7F / 24);
         }
         if(target.typeHolder().is(net.minecraft.tags.EntityTypeTags.SENSITIVE_TO_SMITE)) {
-            extra += modifiers.points(SMITE) * (7F / SMITE.perLevel);
+            extra += modifiers.strength(SMITE) * (7F / 24);
             if(weapon.getItem() instanceof ModularTool tool && tool.type == ToolType.HAMMER) {
                 extra += 3 + target.getRandom().nextInt(4);
             }
@@ -44,19 +44,19 @@ final class ModifierCombat {
 
     static void onHit(ItemStack weapon, LivingEntity attacker, LivingEntity target, float damage) {
         ToolModifiers.rewardLuck(weapon, attacker.getRandom(), (int)(damage / 2F));
-        applyHitEffects(ToolModifiers.of(weapon), attacker, target, damage);
+        applyHitEffects(TraitLevels.of(weapon), attacker, target, damage);
     }
 
-    static void applyHitEffects(ToolModifiers modifiers, LivingEntity attacker, LivingEntity target, float damage) {
-        int necrotic = modifiers.points(NECROTIC);
+    static void applyHitEffects(TraitLevels modifiers, LivingEntity attacker, LivingEntity target, float damage) {
+        int necrotic = modifiers.strength(NECROTIC);
         if(necrotic > 0) attacker.heal(damage * necrotic * 0.10F);
         if(!target.isAlive() || !(target.level() instanceof ServerLevel level)) return;
 
-        int webbed = modifiers.points(WEBBED);
+        int webbed = modifiers.strength(WEBBED);
         if(webbed > 0) target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, webbed * 20, 1), attacker);
-        int shulking = modifiers.points(SHULKING);
+        int shulking = modifiers.strength(SHULKING);
         if(shulking > 0) target.addEffect(new MobEffectInstance(MobEffects.LEVITATION, shulking / 2 + 10, 0), attacker);
-        int fiery = modifiers.points(FIERY);
+        int fiery = modifiers.strength(FIERY);
         if(fiery > 0) {
             target.igniteForSeconds(1 + fiery / 8);
             int cooldown = target.damageCooldownTime;
@@ -67,9 +67,9 @@ final class ModifierCombat {
 
     private static ItemStack beheadedItem(LivingEntity target, net.minecraft.world.damagesource.DamageSource source) {
         var weapon = source.getWeaponItem();
-        if(weapon == null || !(weapon.getItem() instanceof ModularTool tool)
+        if(weapon == null || !(weapon.getItem() instanceof ModularTool)
             || weapon.getOrDefault(ModDataComponents.BROKEN.get(), false)) return ItemStack.EMPTY;
-        int chance = ToolModifiers.of(weapon).points(BEHEADING) + (tool.type == ToolType.CLEAVER ? 2 : 0);
+        int chance = TraitLevels.of(weapon).strength(BEHEADING);
         if(chance <= 0 || target.getRandom().nextInt(10) >= chance) return ItemStack.EMPTY;
         var type = target.getType();
         var head = type == EntityTypes.SKELETON ? net.minecraft.world.item.Items.SKELETON_SKULL

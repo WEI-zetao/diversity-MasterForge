@@ -4,7 +4,6 @@ import community.masterforge.registry.ModDataComponents;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -12,70 +11,54 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.event.level.BlockDropsEvent;
 
-public record PackTrait(Identifier id, List<String> parts, int level) {
-    private static final Identifier XP_MEND = Identifier.parse("masterforge:xp_mend");
+public record PackTrait(Identifier id, List<Identifier> parts, int level) {
 
     public PackTrait {
         level = TraitLevels.limit(id.getPath(), level);
     }
 
-    private record Behavior(String trigger, String condition, String effect) {}
+    static Identifier part(String path) { return Identifier.fromNamespaceAndPath("masterforge", path); }
 
-    private static final Map<Identifier, Behavior> BEHAVIORS = Map.ofEntries(
-        Map.entry(XP_MEND, new Behavior("passive", "always", "xp_mend")),
-        Map.entry(Identifier.parse("masterforge:collect"), new Behavior("mine", "always", "collect")),
-        Map.entry(Identifier.parse("masterforge:speedup"), new Behavior("speed", "always", "speedup")),
-        Map.entry(Identifier.parse("masterforge:vein"), new Behavior("mine", "always", "vein")),
-        Map.entry(Identifier.parse("masterforge:guard_projectile"), new Behavior("guard", "#minecraft:is_projectile", "guard")),
-        Map.entry(Identifier.parse("masterforge:heal"), new Behavior("kill", "always", "heal")),
-        Map.entry(Identifier.parse("masterforge:repair"), new Behavior("mine", "always", "repair")),
-        Map.entry(Identifier.parse("masterforge:guard_always"), new Behavior("guard", "always", "guard")),
-        Map.entry(Identifier.parse("masterforge:shockwave"), new Behavior("hit", "always", "shockwave")),
-        Map.entry(Identifier.parse("masterforge:siphon"), new Behavior("hit", "always", "siphon")),
-        Map.entry(Identifier.parse("masterforge:guard_magic"), new Behavior("guard", "magic", "guard")),
-        Map.entry(Identifier.parse("masterforge:launch"), new Behavior("hit", "always", "launch")),
-        Map.entry(Identifier.parse("masterforge:guard_fall"), new Behavior("guard", "#minecraft:is_fall", "guard")),
-        Map.entry(Identifier.parse("masterforge:guard_explosion"), new Behavior("guard", "#minecraft:is_explosion", "guard")),
-        Map.entry(Identifier.parse("masterforge:guard_melee"), new Behavior("guard", "melee", "guard")),
-        Map.entry(Identifier.parse("masterforge:xp"), new Behavior("mine", "always", "xp")),
-        Map.entry(Identifier.parse("masterforge:guard_fire"), new Behavior("guard", "#minecraft:is_fire", "guard")),
-        Map.entry(Identifier.parse("masterforge:energy_capacity"), new Behavior("passive", "always", "energy_capacity"))
-    );
+    // Old component snapshots used unqualified role names.
+    private static final Codec<Identifier> PART = Codec.STRING.comapFlatMap(
+        value -> Identifier.read(value.contains(":") ? value : "masterforge:" + value), Identifier::toString);
+    private static final Identifier ALL = part("all"), BINDING = part("binding"), EXTRA = part("extra");
 
-    private static final Codec<String> PART = Codec.STRING.validate(part ->
-        java.util.Set.of("all", "head", "handle", "binding", "fourth", "bow_limb", "bowstring", "bow_grip",
-            "armor_core", "armor_plate", "armor_lining", "extra").contains(part)
-            ? com.mojang.serialization.DataResult.success(part)
-            : com.mojang.serialization.DataResult.error(() -> "Unknown trait part " + part));
+    static final Codec<Identifier> TRAIT_ID = Identifier.CODEC.validate(id -> TraitRegistry.contains(id)
+        ? com.mojang.serialization.DataResult.success(id)
+        : com.mojang.serialization.DataResult.error(() -> "Unknown trait " + id));
 
     public static final Codec<PackTrait> CODEC = RecordCodecBuilder.create(fields -> fields.group(
-        Identifier.CODEC.validate(id -> BEHAVIORS.containsKey(id)
-            ? com.mojang.serialization.DataResult.success(id)
-            : com.mojang.serialization.DataResult.error(() -> "Unknown trait " + id)).fieldOf("id").forGetter(PackTrait::id),
-        PART.listOf(1, 12).fieldOf("parts").forGetter(PackTrait::parts),
-        Codec.intRange(1, 100).optionalFieldOf("level", 1).forGetter(PackTrait::level)
+        TRAIT_ID.fieldOf("id").forGetter(PackTrait::id),
+        PART.listOf(1, 64).fieldOf("parts").forGetter(PackTrait::parts),
+        Codec.intRange(0, 100).optionalFieldOf("level", 1).forGetter(PackTrait::level)
     ).apply(fields, PackTrait::new));
 
-    private Behavior behavior() { return BEHAVIORS.get(id); }
-    static String slot(int index) {
+    static Identifier slot(int index) {
         return switch (index) {
-            case 0 -> "handle";
-            case 1 -> "head";
-            case 2 -> "binding";
-            case 3 -> "fourth";
+            case 0 -> part("handle");
+            case 1 -> part("head");
+            case 2 -> part("binding");
+            case 3 -> part("fourth");
             default -> throw new IllegalArgumentException("Invalid tool slot " + index);
         };
     }
 
-    boolean applies(String part) { return parts.contains("all") || parts.contains(part); }
+    boolean applies(Identifier role) { return parts.contains(ALL) || parts.contains(role); }
 
     public net.minecraft.network.chat.MutableComponent tooltip() { return guideTrait().tooltip(); }
 
-    GuideTrait guideTrait() {
+    GuideTrait guideTrait() { return TraitRegistry.definition(id.getPath()).guideTrait(level); }
+
+    static GuideTrait guideTrait(Identifier id, int level) {
         String key = id.toLanguageKey("trait");
         var name = Component.translatable(key + ".name");
         return new GuideTrait(GuideTrait.leveledName(name, level),
@@ -84,26 +67,43 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
 
     private static final Identifier CAPACITOR = Identifier.parse("masterforge:energy_capacity");
 
-    boolean matches(String slot, ToolPartItem.Kind kind) {
-        return applies(slot) || parts.contains(kind.id()) || slot.equals("binding")
-            && kind != ToolPartItem.Kind.BOWSTRING && kind != ToolPartItem.Kind.ARMOR_PLATE && parts.contains("extra");
+    private static final Identifier PRIMARY = part("primary"), NON_HEAD = part("non_head");
+
+    private boolean matches(Identifier slot, ToolPartItem.Kind kind, boolean primary) {
+        return kind == ToolPartItem.Kind.ARMOR_PLATING && parts.contains(part("armor_plate"))
+            || kind == ToolPartItem.Kind.ARMOR_TRIM && parts.contains(part("armor_lining"))
+            || applies(slot) || parts.contains(kind.identifier()) || parts.contains(primary ? PRIMARY : NON_HEAD)
+            || slot.equals(BINDING) && kind != ToolPartItem.Kind.BOWSTRING
+                && kind != ToolPartItem.Kind.ARMOR_PLATING && parts.contains(EXTRA);
     }
 
-    static Stream<PackTrait> on(Material material, String slot, ToolPartItem.Kind kind) {
-        if (!material.fromPack()) return Stream.empty();
-        // A part may match both an exact kind and a general role. Count it only once per id.
-        return strongestPerPart(material.packTraits().filter(trait -> trait.matches(slot, kind)));
+    static Stream<PackTrait> on(Material material, Identifier slot, ToolPartItem.Kind kind, boolean primary) {
+        return resolvePart(material, trait -> trait.matches(slot, kind, primary));
     }
 
-    private static Stream<PackTrait> strongestPerPart(Stream<PackTrait> traits) {
-        return traits.collect(java.util.stream.Collectors.toMap(PackTrait::id, t -> t,
-                (a, b) -> a.level >= b.level ? a : b, java.util.LinkedHashMap::new)).values().stream();
+    // Match in JSON order. A later rule can lower or suppress an earlier level on this part alone.
+    private static Stream<PackTrait> resolvePart(Material material, java.util.function.Predicate<PackTrait> matches) {
+        var resolved = new java.util.LinkedHashMap<Identifier, PackTrait>();
+        material.packTraits().filter(matches).forEachOrdered(t -> resolved.put(t.id, t));
+        return resolved.values().stream().filter(t -> t.level > 0);
     }
 
-    static Stream<PackTrait> of(ToolComposition parts) {
-        return combined(Stream.of(on(parts.head(), "head", ToolPartItem.Kind.ARMOR_CORE),
-            on(parts.handle(), "handle", ToolPartItem.Kind.ARMOR_LINING),
-            on(parts.binding(), "binding", ToolPartItem.Kind.ARMOR_PLATE)).flatMap(stream -> stream));
+    public static boolean has(Material material, ToolType type, int index, String id) {
+        var part = type.definition().parts().get(index);
+        return on(material, slot(index), part.item(), part.primary()).anyMatch(t -> t.id.getPath().equals(id));
+    }
+
+    static Stream<PackTrait> of(ToolComposition parts, ToolPartItem.Kind core) {
+        return combined(Stream.of(on(parts.head(), part("head"), core, true),
+            on(parts.handle(), part("handle"), ToolPartItem.Kind.ARMOR_TRIM, false),
+            on(parts.binding(), part("binding"), ToolPartItem.Kind.ARMOR_PLATING, false)).flatMap(stream -> stream));
+    }
+
+    static Stream<PackTrait> forArmor(ToolComposition parts, ArmorDefinition definition) {
+        var inherent = definition.traits().entrySet().stream().map(e -> new PackTrait(e.getKey(), List.of(ALL), e.getValue()));
+        var materials = definition.parts().stream().flatMap(part -> on(ArmorDefinition.material(parts, part.item()),
+            slot(ArmorDefinition.materialSlot(part.item())), part.item(), part.primary()));
+        return combined(Stream.concat(inherent, materials));
     }
 
     private static Stream<PackTrait> at(ToolComposition parts, ToolType type, int index) {
@@ -113,7 +113,8 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
             case 2 -> parts.binding();
             default -> parts.fourth().orElse(null);
         };
-        return material == null ? Stream.empty() : on(material, slot(index), type.parts.get(index));
+        var part = type.definition().parts().get(index);
+        return material == null ? Stream.empty() : on(material, slot(index), part.item(), part.primary());
     }
 
     public static int energyLevel(ToolComposition parts, ToolType type) {
@@ -125,32 +126,28 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
         return contributions(stack, parts, type).filter(t -> t.id.equals(CAPACITOR)).mapToInt(PackTrait::level).sum();
     }
 
-    private static Stream<PackTrait> held(ToolComposition parts, LivingEntity owner) {
-        var stack = owner.getMainHandItem();
-        return stack.getItem() instanceof ModularTool tool ? forTool(stack, parts, tool.type) : Stream.empty();
-    }
-
-    private static Stream<PackTrait> contributions(ItemStack stack, ToolComposition parts, ToolType type) {
-        var installed = java.util.stream.IntStream.range(0, type.parts.size()).boxed().flatMap(i -> at(parts, type, i));
+    private static Stream<PackTrait> contributions(ItemInstance stack, ToolComposition parts, ToolType type) {
+        var definition = type.definition();
+        var inherent = definition.traits().entrySet().stream().map(e -> new PackTrait(e.getKey(), List.of(ALL), e.getValue()));
+        var installed = Stream.concat(inherent, java.util.stream.IntStream.range(0, definition.parts().size())
+            .boxed().flatMap(i -> at(parts, type, i)));
+        if (stack == ItemStack.EMPTY) return installed;
         var donor = stack.get(ModDataComponents.EMBOSSMENT.get());
-        if (donor == null || !donor.material().fromPack()) return installed;
+        if (donor == null) return installed;
         // Repeated kinds (handles, limbs) still contribute just one embossed part.
-        var extra = java.util.stream.IntStream.range(0, type.parts.size())
-            .filter(i -> type.parts.get(i) == donor.part()).boxed()
-            .flatMap(i -> on(donor.material(), slot(i), donor.part()));
-        return Stream.concat(installed, strongestPerPart(extra));
+        var extra = resolvePart(donor.material(), trait -> {
+            for (int i = 0; i < definition.parts().size(); i++) {
+                var part = definition.parts().get(i);
+                if (part.item() == donor.part() && trait.matches(slot(i), donor.part(), part.primary()))
+                    return true;
+            }
+            return false;
+        });
+        return Stream.concat(installed, extra);
     }
 
-    static Stream<PackTrait> forTool(ItemStack stack, ToolComposition parts, ToolType type) {
+    static Stream<PackTrait> forTool(ItemInstance stack, ToolComposition parts, ToolType type) {
         return combined(contributions(stack, parts, type));
-    }
-
-    private static Stream<PackTrait> worn(LivingEntity owner) {
-        return java.util.Arrays.stream(ModularArmor.SLOTS).map(owner::getItemBySlot)
-            .filter(stack -> stack.getItem() instanceof ModularArmor
-                && !stack.getOrDefault(ModDataComponents.BROKEN.get(), false))
-            .map(stack -> stack.get(ModDataComponents.COMPOSITION.get())).filter(java.util.Objects::nonNull)
-            .flatMap(PackTrait::of);
     }
 
     private static Stream<PackTrait> combined(Stream<PackTrait> traits) {
@@ -163,18 +160,15 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
         var wearer = event.getEntity();
         var held = wearer.getMainHandItem();
         var parts = held.get(ModDataComponents.COMPOSITION.get());
-        var equipped = parts == null || !(held.getItem() instanceof ModularTool) || held.getOrDefault(ModDataComponents.BROKEN.get(), false)
-            ? worn(wearer) : Stream.concat(worn(wearer), held(parts, wearer));
-        var applicable = combined(equipped).filter(trait -> trait.behavior().trigger.equals("guard"))
-            .filter(trait -> trait.matchesDamage(event)).toList();
-        int protection = applicable.stream().filter(trait -> trait.behavior().effect.equals("guard"))
-            .mapToInt(PackTrait::level).sum();
+        var active = parts != null && held.getItem() instanceof ModularTool && !held.getOrDefault(ModDataComponents.BROKEN.get(), false);
+        int protection = MaterialTraits.equipped(active ? held : null, wearer).triggered("guard")
+            .filter(trait -> matchesDamage(trait.behavior().condition(), event))
+            .mapToInt(TraitLevels.Active::level).sum();
         int boundedProtection = Math.clamp(protection, 0, 80);
         if (boundedProtection > 0) event.setAmount(event.getAmount() * (1F - boundedProtection / 100F));
     }
 
-    private boolean matchesDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
-        String condition = behavior().condition;
+    private static boolean matchesDamage(String condition, net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {
         var damage = event.getSource();
         if (condition.startsWith("#")) {
             return damage.is(TagKey.create(Registries.DAMAGE_TYPE, Identifier.parse(condition.substring(1))));
@@ -189,10 +183,8 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
         return condition.equals("always");
     }
 
-    static float efficiencyBonus(ToolComposition parts, Player owner) {
-        int rank = Stream.concat(held(parts, owner), worn(owner))
-            .filter(trait -> trait.behavior().trigger.equals("speed"))
-            .mapToInt(PackTrait::level).sum();
+    static float efficiencyBonus(TraitLevels levels) {
+        int rank = levels.rank("speedup");
         return rank == 0 ? 0 : .8F * (rank * rank + 1);
     }
 
@@ -200,16 +192,24 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
         if (!stack.isDamaged() || stack.getOrDefault(ModDataComponents.BROKEN.get(), false)) return false;
         var parts = stack.get(ModDataComponents.COMPOSITION.get());
         if (parts == null) return false;
-        return (stack.getItem() instanceof ModularTool tool ? forTool(stack, parts, tool.type) : of(parts))
-            .anyMatch(t -> t.id.equals(XP_MEND));
+        return TraitLevels.of(stack).rank("xp_mend") > 0;
     }
 
-    static void mined(ToolComposition parts, LivingEntity owner, BlockDropsEvent event) {
+    // Only pre-migration items with our marker received a free enchantment.
+    static void removeLegacyMending(ItemStack stack, ServerLevel level) {
+        var marker = ModDataComponents.TRAIT_MENDING.get();
+        if (!stack.getOrDefault(marker, false)) return;
+        stack.remove(marker);
+        var mending = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.MENDING);
+        if (stack.getTagEnchantments().getLevel(mending) == 1)
+            EnchantmentHelper.updateEnchantments(stack, enchants -> enchants.removeIf(mending::equals));
+    }
+
+    static void mined(TraitLevels levels, ToolComposition parts, LivingEntity owner, BlockDropsEvent event) {
         if (event.getState().requiresCorrectToolForDrops() && !event.getTool().isCorrectToolForDrops(event.getState())) return;
-        var applicable = combined(Stream.concat(held(parts, owner), worn(owner)))
-            .filter(trait -> trait.behavior().trigger.equals("mine")).toList();
+        var applicable = levels.triggered("mine").toList();
         applicable.forEach(trait -> {
-            switch (trait.behavior().effect) {
+            switch (trait.behavior().effect()) {
                 case "vein" -> { }
                 case "collect" -> {
                     if (owner instanceof Player player) {
@@ -222,35 +222,30 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
                     if (held.is(event.getTool().getItem()) && parts.equals(held.get(ModDataComponents.COMPOSITION.get()))
                         && !held.getOrDefault(ModDataComponents.BROKEN.get(), false)
                         && owner.getRandom().nextInt(5) == 0) {
-                        held.setDamageValue(Math.max(0, held.getDamageValue() - trait.level));
+                        held.setDamageValue(Math.max(0, held.getDamageValue() - trait.level()));
                     }
                 }
                 case "xp" -> {
                     if (event.getDroppedExperience() > 0 && owner.getRandom().nextInt(4) == 0)
-                        event.setDroppedExperience(event.getDroppedExperience() + trait.level);
+                        event.setDroppedExperience(event.getDroppedExperience() + trait.level());
                 }
             }
         });
-        if (applicable.stream().anyMatch(trait -> trait.behavior().effect.equals("vein"))) VeinMining.start(owner, event);
+        if (applicable.stream().anyMatch(trait -> trait.behavior().effect().equals("vein"))) VeinMining.start(owner, event);
     }
 
-    static void hit(ToolComposition parts, LivingEntity attacker, LivingEntity target) {
-        hit(held(parts, attacker), attacker, target);
+    static void hit(TraitLevels levels, LivingEntity attacker, LivingEntity target) {
+        levels.triggered(target.isAlive() ? "hit" : "kill")
+            .forEach(trait -> apply(trait.behavior().effect(), trait.level(), attacker, target));
     }
 
-    static void hit(Stream<PackTrait> attacks, LivingEntity attacker, LivingEntity target) {
-        combined(Stream.concat(attacks, worn(attacker))).filter(trait -> trait.behavior().trigger.equals(target.isAlive() ? "hit" : "kill"))
-            .forEach(trait -> trait.apply(attacker, target));
-    }
-
-    private void apply(LivingEntity owner, LivingEntity target) {
-        String effect = behavior().effect;
+    private static void apply(String effect, int rank, LivingEntity owner, LivingEntity target) {
         if (target.isAlive() && effect.equals("launch")) {
-            target.knockback(level / 10D, owner.getX() - target.getX(), owner.getZ() - target.getZ(),
+            target.knockback(rank / 10D, owner.getX() - target.getX(), owner.getZ() - target.getZ(),
                 owner.damageSources().mobAttack(owner), 0F);
         }
         if (target.isAlive() && effect.equals("siphon") && owner.getHealth() < owner.getMaxHealth()) {
-            owner.heal(level / 2F);
+            owner.heal(rank / 2F);
         }
         if (effect.equals("shockwave") && target.level() instanceof net.minecraft.server.level.ServerLevel level) {
             var center = net.minecraft.world.phys.Vec3.atCenterOf(target.blockPosition());
@@ -258,8 +253,8 @@ public record PackTrait(Identifier id, List<String> parts, int level) {
             level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
                 other -> other != owner && other != target && other.isAlive()
                     && other instanceof net.minecraft.world.entity.monster.Enemy && !owner.isAlliedTo(other))
-                .forEach(other -> MaterialTraits.traitDamage(owner, other, this.level));
+                .forEach(other -> MaterialTraits.traitDamage(owner, other, rank));
         }
-        if (effect.equals("heal")) owner.heal(level);
+        if (effect.equals("heal")) owner.heal(rank);
     }
 }

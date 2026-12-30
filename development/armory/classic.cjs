@@ -249,9 +249,9 @@ png(tmp+'all',640,400,(x,y)=>{
  return p?.color||[37,40,51]
 })
 
-// Isolated part silhouettes are shared by templates, reusable casts, clay casts and slot ghosts.
+// Isolated part silhouettes are shared by templates, reusable casts and clay casts.
 
-const isolated='small_blade large_blade head axe_head handle tough_handle binding tough_binding - cross_guard - large_plate armor_plate armor_core armor_lining repair_kit'.split(' ')
+const isolated='small_blade large_blade head axe_head handle tough_handle binding tough_binding - cross_guard - large_plate - - - repair_kit'.split(' ')
 function cut(sheet,i){
  let result=[]
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){
@@ -264,13 +264,13 @@ let partArt={}
 isolated.forEach((s,i)=>{if(s!=='-')partArt[s]=cut(raw3,i)})
 partArt.fletching=cut(raw2,15)
 partArt.arrow_head=cut(raw2,14)
-for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,scythe_head:4,knife_blade:3,sign_head:8,pan_head:7,bow_limb:16,arrow_shaft:19})){
+for(let [key,i] of Object.entries({shovel_head:25,hammer_head:10,broad_axe_head:22,excavator_head:23,kama_head:5,knife_blade:3,sign_head:8,pan_head:7,bow_limb:16,arrow_shaft:19})){
  partArt[key]=full[i].map((p,k)=>{
  let x=k%32,y=k>>5
  if(key==='bow_limb')return y<17&&p.layer===0?p:null
  if(key==='arrow_shaft')return p.layer===0?p:null
  if(key==='knife_blade')return x-y>0?p:null
- return x-y>({hammer_head:2,sign_head:-10,kama_head:-6,pan_head:-6,scythe_head:-3}[key]??0)?p:null
+ return x-y>({hammer_head:2,sign_head:-10,kama_head:-6,pan_head:-6}[key]??0)?p:null
  })
 }
 partArt.shard=partArt.arrow_head.map((p,k)=>k%32>11?p:null)
@@ -294,8 +294,6 @@ for(let [name,pixels] of Object.entries(partArt)){
  silhouettes[name]=shape
  let gray=(x,y)=>{let p=shape(x,y);return p?[p.l,p.l,p.l]:null}
  png(partDir+'fallback/'+name,32,32,gray)
- let gui=root+'textures/gui/parts/'+name
- if(fs.existsSync(gui+'.png'))png(gui,16,16,(x,y)=>shape(2*x,2*y)||shape(2*x+1,2*y+1)?[76,65,57]:null)
  for(let suffix of ['pattern','cast','clay_cast']){
  let path=molds+name+'_'+suffix
  if(!fs.existsSync(path+'.png'))continue
@@ -309,7 +307,7 @@ for(let [name,pixels] of Object.entries(partArt)){
  })
  }
 }
-const materials=fs.readFileSync('src/main/java/community/masterforge/tool/Material.java','utf8')
+const materials='src/main/resources/data/masterforge/masterforge/tool_material/'
 let count=0
 for(let file of builtins){
  let key=file.slice(0,-4)
@@ -318,9 +316,9 @@ for(let file of builtins){
  let mat=key.slice(0,-kind.length-1)
  let profile=root+'armory/materials/'+mat+'.json'
  let palette=fs.existsSync(profile)?JSON.parse(fs.readFileSync(profile)):null
- let col=materials.split('new Material("'+mat+'"')[1]?.split(';')[0]?.match(/0x([0-9a-fA-F]{6})/)
- if(!palette&&!col)continue
- let base=palette?.base??'#'+col[1]
+ let definition=materials+mat+'.json'
+ if(!palette&&!fs.existsSync(definition))continue
+ let base=palette?.base??'#'+JSON.parse(fs.readFileSync(definition,'utf8')).color.toString(16).padStart(6,'0')
  png(partDir+'masterforge/builtin/'+key,32,32,(x,y)=>{
  let p=silhouettes[kind](x,y)
  if(!p)return null

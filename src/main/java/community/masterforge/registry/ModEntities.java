@@ -61,7 +61,7 @@ public final class ModEntities {
     static void registerAttributesAndSpawns(IEventBus bus) {
         bus.addListener((RegisterSpawnPlacementsEvent event) -> {
             for (var type : java.util.List.of(BLUE_SLIME, ENDER_SLIME, TERRACUBE)) {
-                event.register(type.get(), type == TERRACUBE ? SpawnPlacementTypes.NO_RESTRICTIONS : SpawnPlacementTypes.ON_GROUND,
+                event.register(type.get(), SpawnPlacementTypes.ON_GROUND,
                     Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, SlimeIslandSpawns::canSpawn,
                     RegisterSpawnPlacementsEvent.Operation.REPLACE);
             }

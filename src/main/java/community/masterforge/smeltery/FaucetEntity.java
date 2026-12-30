@@ -21,9 +21,12 @@ public final class FaucetEntity extends BlockEntity {
     
     void setFilter(ServerLevel world, FluidResource resource) {
         filter = resource;
-        setFluid(world, FluidResource.EMPTY);
+        fluid = FluidResource.EMPTY;
         setChanged();
+        world.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 2);
     }
+
+    public FluidResource filter() { return filter; }
 
     private int flowRate(ServerLevel level) {
         int rate = FLOW_PER_TICK;
@@ -76,7 +79,7 @@ public final class FaucetEntity extends BlockEntity {
         super.loadAdditional(input);
         fluid = input.read("flowing", FluidResource.CODEC).orElse(FluidResource.EMPTY);
         filter = input.read("filter", FluidResource.CODEC).orElse(FluidResource.EMPTY);
-        manual = input.getBooleanOr("manual", false);
+        manual = input.getBooleanOr("manual", !fluid.isEmpty());
     }
 
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket() {

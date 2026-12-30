@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModDataComponents;
 import community.masterforge.registry.ModFluids;
@@ -61,18 +62,22 @@ public final class TinkerTankCheck {
         level.setBlockAndUpdate(outlet, faucet);
         level.setBlockAndUpdate(outlet.below(), ModBlocks.CASTING_TABLE.get().defaultBlockState());
         var table = (CastingEntity)level.getBlockEntity(outlet.below());
-        check(table.place(ModItems.HARD_SPAGHETTI.get().getDefaultInstance())
+        var pasta = ModItems.HARD_SPAGHETTI.get().getDefaultInstance();
+        var recipe = RecipeValues.castingRecipe(level, pasta, FluidResource.of(Fluids.WATER), false);
+        int waterCost = recipe.fluid().amount();
+        int waterBefore = handler.getAmountAsInt(1);
+        check(table.place(pasta)
             && FoundryPortBlock.pour(level, outlet, faucet), "tank faucet did not deliver the casting charge");
-        check(table.visibleRecipeFluid().getAmount() == 3000 && handler.getAmountAsInt(1) == 57000
-            && handler.getAmountAsInt(0) == 48000, "faucet did not fill exactly three buckets or consumed the wrong fluid");
+        check(table.visibleRecipeFluid().getAmount() == waterCost && handler.getAmountAsInt(1) == waterBefore - waterCost
+            && handler.getAmountAsInt(0) == 48000, "faucet did not fill the recipe volume or consumed the wrong fluid");
         check(!FoundryPortBlock.pour(level, outlet, faucet), "full casting table accepted another pour");
         table.tick();
-        check(table.cooling() == 18000, "faucet did not start the timed cast");
+        check(table.cooling() == recipe.ticks(), "faucet did not start the timed cast");
         checkTransferFromSmeltery(level, tank, origin);
         level.setBlockAndUpdate(origin.east(), Blocks.AIR.defaultBlockState());
         tank.refresh(level);
         check(level.getCapability(Capabilities.Fluid.BLOCK, drain, Direction.WEST) == null, "open tank still linked");
-        check(tank.total() == 108000 - 3000 - 1000 + 137, "dismantling lost volume");
+        check(tank.total() == 108000 - waterCost - 1000 + 137, "dismantling lost volume");
         System.out.println("TINKER_TANK_CHECK_PASSED: two liquids, shared capacity, drain, rollback, save and controller drop");
     }
 

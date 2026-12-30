@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import community.masterforge.MasterForge;
 import community.masterforge.registry.ModFluids;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -13,6 +13,10 @@ import net.minecraft.client.resources.model.sprite.SpriteId;
 import net.minecraft.resources.Identifier;
 
 public final class MoltenGeometry {
+    private static final int FULL_BRIGHT = 0xF000F0;
+    private static final float STREAM_RADIUS = .074F;
+    static final float STREAM_TOP = 1.413F;
+    static final float SPOUT_OFFSET = 2F / 16F - STREAM_RADIUS;
     static final Identifier ITEM_ATLAS = Identifier.withDefaultNamespace("textures/atlas/items.png");
     private static final Identifier BLOCK_ATLAS = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
 
@@ -20,6 +24,8 @@ public final class MoltenGeometry {
     static final SpriteId SLIME = sprite("slime_liquid");
     private static final SpriteId FLOW = sprite("molten_metal_flow");
     private static final SpriteId SLIME_FLOW = sprite("slime_liquid_flow");
+    private static final SpriteId BLOOD = new SpriteId(BLOCK_ATLAS, Identifier.parse("diversitycore:block/fluid/thin_fluid_still"));
+    private static final SpriteId BLOOD_FLOW = new SpriteId(BLOCK_ATLAS, Identifier.parse("diversitycore:block/fluid/thin_fluid_flow"));
     public static final SpriteId LAVA = new SpriteId(BLOCK_ATLAS,
         Identifier.withDefaultNamespace("block/lava_still"));
 
@@ -40,6 +46,7 @@ public final class MoltenGeometry {
         return switch(material) {
             case WATER -> WATER;
             case LAVA -> LAVA;
+            case BLOOD -> BLOOD;
             case BLUE_SLIME, PURPLE_SLIME -> SLIME;
             case MILK -> STILL;
             default -> MoltenSprites.still(material);
@@ -50,6 +57,7 @@ public final class MoltenGeometry {
         return switch(material) {
             case WATER -> WATER_FLOW;
             case LAVA -> LAVA_FLOW;
+            case BLOOD -> BLOOD_FLOW;
             case BLUE_SLIME, PURPLE_SLIME -> SLIME_FLOW;
             case MILK -> FLOW;
             default -> MoltenSprites.flow(material);
@@ -82,13 +90,14 @@ public final class MoltenGeometry {
         surface(pose, nodes, sprites, LAVA, 0xFFFFFFFF, 0.13F, y, 0.13F, 0.74F);
     }
 
-    static void tankLava(PoseStack pose, SubmitNodeCollector nodes, SpriteGetter sprites, float top) {
+    static void tankLava(PoseStack pose, SubmitNodeCollector nodes, SpriteGetter sprites, float fill) {
         var texture = sprites.get(LAVA);
-        tankFuel(pose, nodes, new Appearance(texture, texture, 0xFFFFFFFF, false), top);
+        tankFuel(pose, nodes, new Appearance(texture, texture, 0xFFFFFFFF, false), fill);
     }
 
-    static void tankFuel(PoseStack pose, SubmitNodeCollector nodes, Appearance fuel, float top) {
-        float min = 0.13F, max = 0.87F, bottom = 0.12F;
+    static void tankFuel(PoseStack pose, SubmitNodeCollector nodes, Appearance fuel, float fill) {
+        float min = .08F / 16F, max = 1F - min, bottom = min;
+        float top = bottom + (max - bottom) * Math.clamp(fill, 0F, 1F);
         rectangularSurface(pose, nodes, fuel, min, top, min, max - min, max - min);
         nodes.submitCustomGeometry(pose, materialType(fuel.translucent()), (part, vertices) -> {
             var out = fuel.still().wrap(vertices);
@@ -120,9 +129,12 @@ public final class MoltenGeometry {
             boolean translucent, float x, float y, float z, float width, float depth) {
         nodes.submitCustomGeometry(pose, materialType(translucent), (part, vertices) -> {
             var buffer = texture.wrap(vertices);
-            top(part, buffer, x, y, z, width, depth, color);
+            top(part, buffer, x, y, z, width, depth, color, FULL_BRIGHT);
         });
     }
+
+    static final float CAST_INSET = 1F / 16F;
+    static final float CAST_SIZE = 1F - 2F * CAST_INSET;
 
     private record Strip(float u, float v, float endU, float endV) {}
     private record Wall(float u, float v, float endU, float endV, float sampleU, float sampleV, int nx, int nz) {}
@@ -159,20 +171,20 @@ public final class MoltenGeometry {
     }
 
     static void castSurface(PoseStack pose, SubmitNodeCollector nodes,
-            net.minecraft.client.renderer.texture.TextureAtlasSprite cast, Appearance fluid, float liquidY) {
-        float inset = 1F / 16F;
-        float size = 1F - 2F * inset;
+            net.minecraft.client.renderer.texture.TextureAtlasSprite cast, Appearance fluid, float liquidY, int light) {
+        float inset = CAST_INSET;
+        float size = CAST_SIZE;
         var mesh = CAVITIES.computeIfAbsent(cast.contents(), MoltenGeometry::cavity);
         nodes.submitCustomGeometry(pose, RenderTypes.entityCutout(MoltenGeometry.ITEM_ATLAS), (part, vertices) -> {
             var out = cast.wrap(vertices);
-            top(part, out, inset, .997F, inset, size, size, 0xFFFFFFFF);
+            top(part, out, inset, .997F, inset, size, size, 0xFFFFFFFF, light);
             for(var w : mesh.walls) {
                 float x = inset + w.u*size, z = inset + w.v*size;
                 float x2 = inset + w.endU*size, z2 = inset + w.endV*size;
-                vertex(part,out,x,.997F,z,w.sampleU,w.sampleV,-1,w.nx,0,w.nz);
-                vertex(part,out,x2,.997F,z2,w.sampleU,w.sampleV,-1,w.nx,0,w.nz);
-                vertex(part,out,x2,.938F,z2,w.sampleU,w.sampleV,-1,w.nx,0,w.nz);
-                vertex(part,out,x,.938F,z,w.sampleU,w.sampleV,-1,w.nx,0,w.nz);
+                vertex(part,out,x,.997F,z,w.sampleU,w.sampleV,-1,w.nx,0,w.nz,light);
+                vertex(part,out,x2,.997F,z2,w.sampleU,w.sampleV,-1,w.nx,0,w.nz,light);
+                vertex(part,out,x2,.938F,z2,w.sampleU,w.sampleV,-1,w.nx,0,w.nz,light);
+                vertex(part,out,x,.938F,z,w.sampleU,w.sampleV,-1,w.nx,0,w.nz,light);
             }
         });
         if(fluid == null) return;
@@ -207,7 +219,7 @@ public final class MoltenGeometry {
         int color = appearance.color();
         nodes.submitCustomGeometry(pose, materialType(appearance.translucent()), (part, vertices) -> {
             var out = texture.wrap(vertices);
-            float w = 0.075F, y = 1.413F;
+            float w = STREAM_RADIUS, y = STREAM_TOP;
             vertex(part, out, backX + dz*w, y, backZ - dx*w, 0, 0, color, 0, 1, 0);
             vertex(part, out, x + dz*w, y, z - dx*w, 0, 1, color, 0, 1, 0);
             vertex(part, out, x - dz*w, y, z + dx*w, 1, 1, color, 0, 1, 0);
@@ -224,7 +236,7 @@ public final class MoltenGeometry {
         var texture = appearance.flowing();
         nodes.submitCustomGeometry(pose, materialType(appearance.translucent()), (part, vertices) -> {
             var buffer = texture.wrap(vertices);
-            float r = 0.074F;
+            float r = STREAM_RADIUS;
             int color = appearance.color();
             side(part, buffer, x-r, z-r, x+r, z-r, bottom, top, color, 0, -1);
             side(part, buffer, x+r, z-r, x+r, z+r, bottom, top, color, 1, 0);
@@ -241,7 +253,7 @@ public final class MoltenGeometry {
         nodes.submitCustomGeometry(pose, materialType(appearance.translucent()), (part, vertices) -> {
             var out = texture.wrap(vertices);
             for(int dx = 0; dx < width; dx++) {
-                for(int dz = 0; dz < depth; dz++) top(part, out, x + dx, height, z + dz, 1, 1, color);
+                for(int dz = 0; dz < depth; dz++) top(part, out, x + dx, height, z + dz, 1, 1, color, FULL_BRIGHT);
             }
             for(float low = bottom; low < height; low += 1) {
                 float high = Math.min(low + 1, height);
@@ -258,11 +270,11 @@ public final class MoltenGeometry {
     }
 
     private static void top(PoseStack.Pose part, VertexConsumer out, float x, float y, float z,
-                            float width, float depth, int color) {
-        vertex(part, out, x, y, z, 0, 0, color, 0, 1, 0);
-        vertex(part, out, x, y, z + depth, 0, 1, color, 0, 1, 0);
-        vertex(part, out, x + width, y, z + depth, 1, 1, color, 0, 1, 0);
-        vertex(part, out, x + width, y, z, 1, 0, color, 0, 1, 0);
+                            float width, float depth, int color, int light) {
+        vertex(part, out, x, y, z, 0, 0, color, 0, 1, 0, light);
+        vertex(part, out, x, y, z + depth, 0, 1, color, 0, 1, 0, light);
+        vertex(part, out, x + width, y, z + depth, 1, 1, color, 0, 1, 0, light);
+        vertex(part, out, x + width, y, z, 1, 0, color, 0, 1, 0, light);
     }
 
     private static void side(PoseStack.Pose pose, VertexConsumer out, float x1, float z1, float x2, float z2,
@@ -275,11 +287,16 @@ public final class MoltenGeometry {
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, float z,
             float u, float v, int color, float nx, float ny, float nz) {
+        vertex(pose, out, x, y, z, u, v, color, nx, ny, nz, FULL_BRIGHT);
+    }
+
+    private static void vertex(PoseStack.Pose pose, VertexConsumer out, float x, float y, float z,
+            float u, float v, int color, float nx, float ny, float nz, int light) {
         out.addVertex(pose, x, y, z);
         out.setColor(color);
         out.setUv(u, v);
         out.setOverlay(OverlayTexture.NO_OVERLAY);
-        out.setLight(15728880);
+        out.setLight(light);
         out.setNormal(pose, nx, ny, nz);
     }
 }

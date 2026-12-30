@@ -78,5 +78,15 @@
     "name": "tool_fry_pan",
     "type": "tool",
     "data": "pages/tool_fry_pan.json"
+  },
+  {
+    "name": "embossment",
+    "type": "text",
+    "data": "pages/embossment.json"
+  },
+  {
+    "name": "armory",
+    "type": "text",
+    "data": "pages/armory_upgrades.json"
   }
 ]

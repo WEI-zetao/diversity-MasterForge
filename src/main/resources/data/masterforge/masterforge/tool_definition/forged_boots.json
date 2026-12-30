@@ -1,0 +1,45 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:boots_core",
+      "x": 34,
+      "y": 23,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:armor_plating",
+      "x": 16,
+      "y": 50,
+      "scale": 1,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:armor_trim",
+      "x": 52,
+      "y": 50,
+      "scale": 1,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "durability": 0,
+    "armor": 0,
+    "toughness": 0,
+    "knockback_resistance": 0
+  },
+  "multipliers": {
+    "durability": 1,
+    "armor": 1,
+    "toughness": 1,
+    "knockback_resistance": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  }
+}

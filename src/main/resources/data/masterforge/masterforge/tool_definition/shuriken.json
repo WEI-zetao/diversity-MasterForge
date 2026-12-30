@@ -1,0 +1,53 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:knife_blade",
+      "x": 28,
+      "y": 24,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:knife_blade",
+      "x": 48,
+      "y": 24,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:knife_blade",
+      "x": 28,
+      "y": 44,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:knife_blade",
+      "x": 48,
+      "y": 44,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    }
+  ],
+  "requires_forge": true,
+  "base_stats": {
+    "attack_damage": 1,
+    "attack_speed": 1
+  },
+  "multipliers": {
+    "attack_damage": 1,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 2
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": false
+}

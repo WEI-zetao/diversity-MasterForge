@@ -1,0 +1,28 @@
+{
+  "ingredient": "minecraft:end_rod",
+  "parts": [
+    "masterforge:arrow_shaft"
+  ],
+  "color": 15659228,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "handle_multiplier": 1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "projectile": {
+    "shaft_multiplier": 0.7,
+    "bonus_rounds": 1
+  },
+  "traits": [
+    {
+      "id": "masterforge:endspeed",
+      "parts": [
+        "masterforge:arrow_shaft"
+      ],
+      "level": 1
+    }
+  ]
+}

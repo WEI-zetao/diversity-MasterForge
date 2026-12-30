@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:swiftness",
+  "targets": [
+    "#masterforge:modifiable/legs"
+  ],
+  "max_level": 3,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/swiftness/sugar"
+      ],
+      "points": 1
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package community.masterforge.smeltery;
 
+import community.masterforge.station.EquipmentSlots;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModMenus;
 import java.util.Locale;
@@ -14,6 +15,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public final class SearedFurnaceMenu extends AbstractContainerMenu {
+    private final EquipmentSlots equipment;
     public static final int COLUMNS = 3, ROWS = 8, VISIBLE = COLUMNS * ROWS;
     public static final int PANEL_X = 90;
     private final ContainerLevelAccess access;
@@ -57,6 +59,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
             });
         }
         addStandardInventorySlots(inventory, PANEL_X + 8, 84);
+        equipment = new EquipmentSlots(inventory, getSlot(VISIBLE), this::addSlot);
         refresh();
     }
 
@@ -118,6 +121,8 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
 
     @Override public ItemStack quickMoveStack(Player player, int index) {
         if(index < 0 || index >= slots.size()) return ItemStack.EMPTY;
+        var gearMove = equipment.quickMove(player, getSlot(index), this::moveItemStackTo);
+        if (gearMove != null) return gearMove;
         var slot = slots.get(index);
         if(!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
         var from = slot.getItem();
@@ -125,7 +130,7 @@ public final class SearedFurnaceMenu extends AbstractContainerMenu {
         if(index < VISIBLE) {
             // Moving a copy ensures the furnace observes count changes even on a partial transfer.
             var remainder = from.copy();
-            if(!moveItemStackTo(remainder, VISIBLE, slots.size(), true)) return ItemStack.EMPTY;
+            if(!moveItemStackTo(remainder, VISIBLE, equipment.inventoryEnd(), true)) return ItemStack.EMPTY;
             if(furnace == null) slot.setByPlayer(remainder);
             else furnace.inventory().removeItem(first() + index, from.getCount() - remainder.getCount());
         } else {

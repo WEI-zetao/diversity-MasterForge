@@ -1,7 +1,7 @@
 package community.masterforge.station;
 
 import community.masterforge.registry.ModItems;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;

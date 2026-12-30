@@ -1,0 +1,9 @@
+{
+  "type": "masterforge:melting",
+  "ingredient": "masterforge:obsidian_armor_plating",
+  "result": {
+    "id": "masterforge:molten_obsidian",
+    "amount": 1500
+  },
+  "temperature": 794
+}

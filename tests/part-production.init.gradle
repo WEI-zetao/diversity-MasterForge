@@ -10,6 +10,9 @@ gradle.beforeProject { p ->
             systemProperty('masterforge.soak.rounds', System.getProperty('masterforge.soak.rounds', '0'))
             systemProperty('masterforge.beta.check', System.getProperty('masterforge.beta.check', 'false'))
         }
+    }
+    p.pluginManager.withPlugin('net.neoforged.moddev') {
+        p.sourceSets.main.java.srcDir(p.file("tests/shared"))
         p.sourceSets.main.java.srcDir(p.file('tests/integration'))
         if (p.gradle.startParameter.taskNames.any { it.endsWith('runProductionChecks') }) {
             p.sourceSets.main.resources.srcDir(p.file('tests/production-resources'))

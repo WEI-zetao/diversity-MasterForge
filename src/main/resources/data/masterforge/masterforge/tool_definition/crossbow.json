@@ -1,0 +1,53 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:tough_handle",
+      "x": 33,
+      "y": 62,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:bow_limb",
+      "x": 33,
+      "y": 22,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:tough_binding",
+      "x": 16,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:bowstring",
+      "x": 52,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": true,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 2
+  },
+  "multipliers": {
+    "attack_damage": 0.8,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 2
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": false
+}

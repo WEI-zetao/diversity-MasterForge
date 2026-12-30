@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:creative",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 99,
+  "per_level": 1,
+  "slot": "none",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/creative/creative_modifier"
+      ],
+      "points": 1
+    }
+  ]
+}

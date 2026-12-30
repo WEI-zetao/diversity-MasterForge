@@ -55,7 +55,7 @@ public final class ModifierGlowBlock extends Block {
     }
 
     static void illuminate(ItemStack tool, ServerLevel level, LivingEntity owner) {
-        if(ToolModifiers.of(tool).points(ToolModifiers.Upgrade.GLOWING) == 0) return;
+        if(TraitLevels.of(tool).strength(ToolModifiers.Upgrade.GLOWING) == 0) return;
         var origin = owner.blockPosition();
         if(level.getMaxLocalRawBrightness(origin) >= 8) return;
         if(place(level, origin, Direction.DOWN, owner)) {

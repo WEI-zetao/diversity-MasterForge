@@ -9,7 +9,7 @@ import community.masterforge.gadget.PiggybackCarrier;
 import community.masterforge.gadget.SlimeGadgets;
 import community.masterforge.parts.MaterialShardItem;
 import community.masterforge.power.PowerCell;
-import community.masterforge.smeltery.Metal;
+import community.masterforge.registry.ModFluids.Metal;
 import community.masterforge.smeltery.SearedTankItem;
 import community.masterforge.station.ToolStationForgeBlock;
 import community.masterforge.tool.Material;
@@ -22,7 +22,6 @@ import community.masterforge.tool.ToolType;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.aquiferic.diversitycore.content.item.GuidebookItem;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -113,12 +112,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> KNIGHTSLIME_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(ModBlocks.KNIGHTSLIME_BLOCK);
     public static final DeferredItem<BlockItem> SEARED_LAMP = ITEMS.registerSimpleBlockItem(ModBlocks.SEARED_LAMP);
     public static final DeferredItem<Item> STEEL_SHARD = ITEMS.registerSimpleItem("steel_shard");
-    public static final DeferredItem<Item> KNIGHTMETAL_SHARD = ITEMS.registerSimpleItem("knightmetal_shard");
     public static final DeferredItem<Item> ENDER_SLIME_CRYSTAL = ITEMS.registerSimpleItem("ender_slime_crystal");
     public static final DeferredItem<BlockItem> ENDER_SLIMY_MUD = ITEMS.registerSimpleBlockItem(ModBlocks.ENDER_SLIMY_MUD);
-    public static final DeferredItem<Item> STEEL_NUGGET = ITEMS.registerSimpleItem("steel_nugget");
-    public static final DeferredItem<Item> KNIGHTMETAL_NUGGET = ITEMS.registerSimpleItem("knightmetal_nugget");
-    public static final DeferredItem<Item> KNIGHTMETAL_INGOT = ITEMS.registerSimpleItem("knightmetal_ingot");
     public static final DeferredItem<Item> SKY_EGG = egg("sky_slime_spawn_egg", ModEntities.BLUE_SLIME);
     public static final DeferredItem<Item> ENDER_EGG = egg("ender_slime_spawn_egg", ModEntities.ENDER_SLIME);
     public static final DeferredItem<Item> TERRA_EGG = egg("terracube_spawn_egg", ModEntities.TERRACUBE);
@@ -223,17 +218,6 @@ public final class ModItems {
     public static final DeferredItem<ModularArmor> FORGED_CHESTPLATE = forgedArmor("forged_chestplate", ArmorType.CHESTPLATE);
     public static final DeferredItem<ModularArmor> FORGED_LEGGINGS = forgedArmor("forged_leggings", ArmorType.LEGGINGS);
     public static final DeferredItem<ModularArmor> FORGED_BOOTS = forgedArmor("forged_boots", ArmorType.BOOTS);
-
-    private static final List<DeferredItem<ModularArmor.Pattern>> ARMOR_PATTERNS =
-        Stream.of(ArmorType.HELMET,
-            ArmorType.CHESTPLATE, ArmorType.LEGGINGS,
-            ArmorType.BOOTS)
-            .map(type -> ITEMS.registerItem(type.getName() + "_forge_pattern", props -> new ModularArmor.Pattern(props, type)))
-            .toList();
-
-    public static ItemStack armorPattern(int index) {
-        return ARMOR_PATTERNS.get(index).get().getDefaultInstance();
-    }
 
     private static DeferredItem<ModularArmor> forgedArmor(String id, ArmorType type) {
         return ITEMS.registerItem(id, properties -> new ModularArmor(properties, type));

@@ -1,0 +1,29 @@
+{
+  "ingredient": "masterforge:orange_slime_foliage",
+  "parts": [
+    "masterforge:fletching"
+  ],
+  "color": 16750093,
+  "head_durability": 0,
+  "speed": 0,
+  "attack": 0,
+  "handle_multiplier": 1,
+  "handle_durability": 0,
+  "extra_durability": 0,
+  "harvest_level": "wood",
+  "cast_only": false,
+  "units_per_item": 2,
+  "projectile": {
+    "accuracy": 0.8,
+    "fletching_multiplier": 1.25
+  },
+  "traits": [
+    {
+      "id": "masterforge:overslime",
+      "parts": [
+        "masterforge:all"
+      ],
+      "level": 1
+    }
+  ]
+}

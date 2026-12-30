@@ -1,0 +1,37 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:handle",
+      "x": 27,
+      "y": 60,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:sign_head",
+      "x": 27,
+      "y": 34,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 1.2
+  },
+  "multipliers": {
+    "attack_damage": 0.86,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [],
+  "mining_depth": 0,
+  "melee": true
+}

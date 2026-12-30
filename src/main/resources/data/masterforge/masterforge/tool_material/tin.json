@@ -1,26 +1,53 @@
 {
   "ingredient": "#c:ingots/tin",
-  "bow_limb": false,
   "base": "copper",
+  "parts": [
+    "masterforge:head",
+    "masterforge:handle",
+    "masterforge:binding",
+    "masterforge:axe_head",
+    "masterforge:shovel_head",
+    "masterforge:small_blade",
+    "masterforge:repair_kit",
+    "masterforge:hammer_head",
+    "masterforge:tough_handle",
+    "masterforge:large_plate",
+    "masterforge:excavator_head",
+    "masterforge:tough_binding",
+    "masterforge:broad_axe_head",
+    "masterforge:large_blade",
+    "masterforge:kama_head",
+    "masterforge:cross_guard",
+    "masterforge:sign_head",
+    "masterforge:pan_head",
+    "masterforge:arrow_head",
+    "masterforge:knife_blade",
+    "masterforge:shard",
+    "masterforge:helmet_core",
+    "masterforge:chestplate_core",
+    "masterforge:leggings_core",
+    "masterforge:boots_core",
+    "masterforge:armor_plating",
+    "masterforge:armor_trim",
+    "masterforge:bow_grip"
+  ],
   "color": 12306637,
-  "head_durability": 155,
-  "speed": 4.2,
-  "attack": 2.7,
-  "handle_multiplier": 0.98,
-  "handle_durability": 24,
-  "extra_durability": 12,
+  "head_durability": 160,
+  "speed": 4.5,
+  "attack": 2.75,
+  "handle_multiplier": 0.95,
   "traits": [
     {
       "id": "masterforge:speedup",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 1
     },
     {
       "id": "masterforge:repair",
       "parts": [
-        "all"
+        "masterforge:all"
       ],
       "level": 2
     }
@@ -34,5 +61,32 @@
         "tag": "c:ingots/tin"
       }
     }
-  ]
+  ],
+  "part_stats": {
+    "handle_damage": 0,
+    "handle_attack_speed": 0,
+    "handle_mining_speed": 0,
+    "core_durability": [
+      80,
+      130,
+      120,
+      100
+    ],
+    "core_armor": [
+      1,
+      3,
+      2,
+      1
+    ],
+    "core_toughness": 0,
+    "core_resistance": 0,
+    "trim_durability": 0
+  },
+  "armor": {
+    "plating_durability": 20,
+    "plating_armor": 0,
+    "plating_toughness": 0,
+    "trim_durability": 10,
+    "trim_knockback_resistance": 0
+  }
 }

@@ -25,10 +25,13 @@ public final class PartProduction {
 
     public static int costUnits(Kind kind) {
         return UNITS_PER_SHARD * switch(kind) {
-            case BOW_GRIP, HANDLE, BINDING, CROSS_GUARD, BOWSTRING, KNIFE_BLADE, ARMOR_LINING -> 2;
-            case HEAD, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, KAMA_HEAD, ARROW_SHAFT, FLETCHING, ARROW_HEAD, ARMOR_CORE -> 4;
-            case TOUGH_HANDLE, TOUGH_BINDING, SIGN_HEAD, PAN_HEAD, BOW_LIMB -> 6;
-            case HAMMER_HEAD, EXCAVATOR_HEAD, LARGE_PLATE, BROAD_AXE_HEAD, LARGE_BLADE, SCYTHE_HEAD, ARMOR_PLATE -> 16;
+            case BOW_GRIP, HANDLE, BINDING, CROSS_GUARD, BOWSTRING, KNIFE_BLADE, ARMOR_TRIM -> 2;
+            case HEAD, AXE_HEAD, SHOVEL_HEAD, SMALL_BLADE, REPAIR_KIT, KAMA_HEAD, ARROW_SHAFT, FLETCHING, ARROW_HEAD -> 4;
+            case TOUGH_HANDLE, TOUGH_BINDING, SIGN_HEAD, PAN_HEAD, BOW_LIMB, ARMOR_PLATING -> 6;
+            case HAMMER_HEAD, EXCAVATOR_HEAD, LARGE_PLATE, BROAD_AXE_HEAD, LARGE_BLADE -> 16;
+            case HELMET_CORE, BOOTS_CORE -> 8;
+            case CHESTPLATE_CORE -> 12;
+            case LEGGINGS_CORE -> 10;
             case SHARD -> 1;
         };
     }
@@ -44,7 +47,7 @@ public final class PartProduction {
         if(stack.is(Items.STICK)) return new Stock(Material.WOOD, UNITS_PER_SHARD);
         for(Material material : Material.available()) {
             if(availableForBuilder(material) && material.acceptsRepairMaterial(stack)) {
-                return new Stock(material, UNITS_PER_MATERIAL / material.piecesPerUnit(stack));
+                return new Stock(material, material.stockUnits(stack));
             }
         }
         return null;
@@ -56,11 +59,11 @@ public final class PartProduction {
         if(match.isEmpty()) return stock(stack);
         var entry = match.get();
         Material material = Material.fromPack(entry.key().identifier(), entry.value());
-        return new Stock(material, material.stockUnits(stack));
+        return material.fromPack() ? new Stock(material, material.stockUnits(stack)) : stock(stack);
     }
 
     public static boolean availableForBuilder(Material material) {
-        return !material.castOnly || community.masterforge.CommunityConfig.CRAFT_CASTABLE_MATERIALS.get();
+        return !material.castOnly() || community.masterforge.CommunityConfig.CRAFT_CASTABLE_MATERIALS.get();
     }
 
     public static Stock stock(Kind kind, ItemStack stack) {
@@ -79,7 +82,7 @@ public final class PartProduction {
         int units = costUnits(kind);
         int consumed = (units + stock.units() - 1) / stock.units();
         // Offcuts must be representable by whole shards.
-        if(stock.material().structural() && (consumed * stock.units() - units) % UNITS_PER_SHARD != 0) {
+        if(Kind.SHARD.supports(stock.material()) && (consumed * stock.units() - units) % UNITS_PER_SHARD != 0) {
             consumed++;
         }
         return consumed;
@@ -98,6 +101,6 @@ public final class PartProduction {
         int consumed = count(kind, stock);
         if(input.getCount() < consumed) return null;
         int remaining = consumed * stock.units() - costUnits(kind);
-        return new Cut(ModParts.part(stock.material(), kind), consumed, stock.material().structural() ? remaining / UNITS_PER_SHARD : 0);
+        return new Cut(ModParts.part(stock.material(), kind), consumed, Kind.SHARD.supports(stock.material()) ? remaining / UNITS_PER_SHARD : 0);
     }
 }

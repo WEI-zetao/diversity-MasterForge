@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "masterforge:chiseled_seared_bricks",
+  "result": {
+    "id": "masterforge:chiseled_seared_brick_slab",
+    "count": 2
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "parts": [
+    {
+      "item": "masterforge:handle",
+      "x": 15,
+      "y": 60,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    },
+    {
+      "item": "masterforge:head",
+      "x": 53,
+      "y": 22,
+      "scale": 1,
+      "primary": true,
+      "repair": true
+    },
+    {
+      "item": "masterforge:binding",
+      "x": 33,
+      "y": 42,
+      "scale": 0,
+      "primary": false,
+      "repair": false
+    }
+  ],
+  "requires_forge": false,
+  "base_stats": {
+    "attack_damage": 0,
+    "attack_speed": 1.2
+  },
+  "multipliers": {
+    "attack_damage": 1,
+    "durability": 1,
+    "mining_speed": 1
+  },
+  "modifier_slots": {
+    "upgrades": 3,
+    "abilities": 1
+  },
+  "mineable": [
+    "minecraft:mineable/pickaxe"
+  ],
+  "mining_depth": 0,
+  "melee": false
+}

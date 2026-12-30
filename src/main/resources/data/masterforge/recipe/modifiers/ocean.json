@@ -1,0 +1,20 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:ocean",
+  "targets": [
+    "#masterforge:modifiable/tools",
+    "#masterforge:modifiable/armor"
+  ],
+  "max_level": 1,
+  "per_level": 1,
+  "slot": "ability",
+  "once": true,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/ocean/heart_of_the_sea"
+      ],
+      "points": 1
+    }
+  ]
+}

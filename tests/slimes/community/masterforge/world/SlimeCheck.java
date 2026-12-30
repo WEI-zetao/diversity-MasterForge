@@ -4,6 +4,8 @@ import community.masterforge.MasterForge;
 import community.masterforge.registry.ModBlocks;
 import community.masterforge.registry.ModEntities;
 import community.masterforge.registry.ModItems;
+import community.masterforge.registry.ModFluids;
+import community.masterforge.registry.ModFluids.Metal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -50,10 +52,29 @@ public final class SlimeCheck {
         return Identifier.fromNamespaceAndPath(MasterForge.MOD_ID, path);
     }
 
+    private static void checkFluids() {
+        for (var metal : Metal.values()) {
+            if (metal == Metal.WATER || metal == Metal.LAVA || metal == Metal.MILK) continue;
+            var source = ModFluids.source(metal);
+            var flow = ModFluids.flowing(metal);
+            String path = "molten_" + metal.id();
+            boolean slime = ModFluids.isIslandSlime(metal);
+            check(id(path).equals(BuiltInRegistries.FLUID.getKey(source)), path);
+            check(id("flowing_" + path).equals(BuiltInRegistries.FLUID.getKey(flow)), "flow " + path);
+            check(source.isSame(flow) && ModFluids.metal(source) == metal, "pair " + path);
+            var block = source.defaultFluidState().createLegacyBlock().getBlock();
+            check(id(slime ? metal.id() + "_liquid" : path).equals(BuiltInRegistries.BLOCK.getKey(block)), "block " + path);
+            check(id((slime ? metal.id() : path) + "_bucket").equals(BuiltInRegistries.ITEM.getKey(source.getBucket())), "bucket " + path);
+        }
+        System.out.println("FLUID_REGISTRATION_PASS");
+    }
+
     @SubscribeEvent
     public static void tick(ServerTickEvent.Post event) {
         var server = event.getServer();
         if (server.getTickCount() == 1) {
+            checkFluids();
+            server.clockManager().setTotalTicks(server.overworld().dimensionType().defaultClock().orElseThrow(), 18000);
             for (ServerLevel world : List.of(server.overworld(), server.getLevel(Level.END))) {
                 for (int x : new int[]{-1, 0}) for (int z : new int[]{-1, 0}) world.setChunkForced(x, z, true);
                 for (int x : new int[]{8, 14}) world.setChunkForced(x, 8, true);
@@ -65,8 +86,8 @@ public final class SlimeCheck {
         var sky = ModEntities.BLUE_SLIME.get();
         var purple = ModEntities.ENDER_SLIME.get();
         var clay = ModEntities.TERRACUBE.get();
-        for (var recipe : List.of("steel_nugget_smelting", "knightmetal_nugget_blasting", "ender_slime_crystal",
-                "ender_slimy_mud", "knightslime_from_knightmetal", "slime_sling_terracube", "slime_boots_terracube")) {
+        for (var recipe : List.of("melting/steel_shard", "ender_slime_crystal",
+                "ender_slimy_mud", "slime_sling_terracube", "slime_boots_terracube")) {
             check(server.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, id(recipe))).isPresent(), recipe);
         }
         check(!BuiltInRegistries.ITEM.containsKey(id("blood_slimeball")), "obsolete material");
@@ -75,17 +96,16 @@ public final class SlimeCheck {
         checkGear(level, "purple", ModItems.PURPLE_SLIMEBALL.get(), ModBlocks.CONGEALED_PURPLE_SLIME_BLOCK.get());
         checkGear(level, "terracube", Items.CLAY_BALL, Blocks.CLAY);
         checkGear(level, "magma", ModItems.MAGMA_SLIMEBALL.get(), ModBlocks.CONGEALED_MAGMA_SLIME_BLOCK.get());
-        craft(level, "knightslime_ingot", CraftingInput.of(2, 1, List.of(
-            ModItems.KNIGHTMETAL_INGOT.get().getDefaultInstance(), ModItems.ENDER_SLIME_CRYSTAL.get().getDefaultInstance())));
-        craft(level, "knightmetal_ingot", CraftingInput.of(3, 3, java.util.Collections.nCopies(9,
-            ModItems.KNIGHTMETAL_NUGGET.get().getDefaultInstance())));
+        for (var removed : List.of("steel_nugget", "knightmetal_ingot", "knightmetal_nugget", "knightmetal_shard")) {
+            check(!BuiltInRegistries.ITEM.containsKey(id(removed)), removed);
+        }
         System.out.println("SLIME_CRAFTING_PASS");
         checkMob(level, sky, ModItems.SKY_EGG.get(), ModItems.BLUE_SLIMEBALL.get(), ModItems.STEEL_SHARD.get());
-        checkMob(end, purple, ModItems.ENDER_EGG.get(), ModItems.PURPLE_SLIMEBALL.get(), ModItems.KNIGHTMETAL_SHARD.get());
+        checkMob(end, purple, ModItems.ENDER_EGG.get(), ModItems.PURPLE_SLIMEBALL.get(), ModItems.PURPLE_SLIMEBALL.get());
         checkMob(level, clay, ModItems.TERRA_EGG.get(), Items.CLAY_BALL, null);
         checkSpawns(level, sky, ModBlocks.SLIMY_SOIL.get(), 128);
         checkSpawns(end, purple, ModBlocks.ENDER_SLIMY_MUD.get(), 128);
-        checkSpawns(level, clay, Blocks.WATER, 224);
+        checkClayIsland(level, clay);
         System.out.println("SLIME_ECOLOGY_PASS");
         server.halt(false);
     }
@@ -173,16 +193,61 @@ public final class SlimeCheck {
         System.out.println("EGG_LOOT_SPLIT_PASS " + type);
     }
 
+    private static void checkClayIsland(ServerLevel level, EntityType<Slime> type) {
+        var outside = new BlockPos(232, 170, 136);
+        level.setBlockAndUpdate(outside.below(), Blocks.WATER.defaultBlockState());
+        level.setBlockAndUpdate(outside, Blocks.WATER.defaultBlockState());
+        check(!SpawnPlacements.isSpawnPositionOk(type, level, outside), "ordinary water allowed terracubes");
+        level.setBlockAndUpdate(outside, Blocks.AIR.defaultBlockState());
+        level.setBlockAndUpdate(outside.below(), Blocks.CLAY.defaultBlockState());
+        var manager = level.structureManager();
+        var generator = level.getChunkSource().getGenerator();
+        check(generator.getMobsAt(level, manager, MobCategory.MONSTER, outside).unwrap().stream()
+            .noneMatch(e -> e.value().type() == type), "terracube remains in biome spawns");
+        check(!SpawnPlacements.checkSpawnRules(type, level, EntitySpawnReason.NATURAL, outside, level.getRandom()),
+            "ordinary clay allowed terracubes");
+        var island = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ClayIslandStructure.KEY);
+        var located = level.findNearestMapStructure(net.minecraft.core.HolderSet.direct(island), BlockPos.ZERO, 24, false);
+        check(located != null, "no clay island found");
+        level.getChunk(located);
+        var start = manager.startsForStructure(located.getX() >> 4, located.getZ() >> 4, island.value()).getFirst();
+        var box = start.getBoundingBox();
+        int clay = 0;
+        var sites = new ArrayList<BlockPos>();
+        for(var pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+            var state = level.getBlockState(pos);
+            if(state.is(Blocks.CLAY)) clay++;
+            check(!state.is(Blocks.STRUCTURE_BLOCK), "island marker leaked");
+            if(state.isAir() && level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK)
+                && SpawnPlacements.isSpawnPositionOk(type, level, pos)
+                && generator.getMobsAt(level, manager, MobCategory.MONSTER, pos).unwrap().stream()
+                    .anyMatch(e -> e.value().type() == type)) sites.add(pos.immutable());
+        }
+        check(clay > 0 && !sites.isEmpty(), "missing island clay or spawn sites");
+        var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "ClayTest"));
+        var center = box.getCenter();
+        player.setPos(center.getX() + 48, center.getY(), center.getZ());
+        level.addNewPlayer(player);
+        for(var site : sites) {
+            NaturalSpawner.spawnCategoryForPosition(MobCategory.MONSTER, level, site);
+            if(!level.getEntities(type, e -> e.isAlive() && box.isInside(e.blockPosition())).isEmpty()) break;
+        }
+        check(!level.getEntities(type, e -> e.isAlive() && box.isInside(e.blockPosition())).isEmpty(),
+            "no natural terracubes on clay island at night");
+        level.removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+        System.out.println("CLAY_ISLAND_PASS " + box + " clay=" + clay + " sites=" + sites.size());
+    }
+
     private static void checkSpawns(ServerLevel level, EntityType<Slime> type, Block ground, int x) {
         BlockPos pos = new BlockPos(x + 8, 170, 136);
-        if (ground != Blocks.WATER && !level.getBlockState(pos.below()).is(ground)) {
+        if (!level.getBlockState(pos.below()).is(ground)) {
             var feature = level.registryAccess().lookupOrThrow(Registries.FEATURE)
                 .getOrThrow(ResourceKey.create(Registries.FEATURE, id("slime_island"))).value();
             check(feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(47), pos.offset(-8, -1, -8)), "island");
             check(level.getBlockState(pos.below()).is(ground), "island surface");
         }
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-9,-1,-9), pos.offset(9, 2, 9))) {
-            var block = p.getY() < pos.getY() || ground == Blocks.WATER && p.getY() == pos.getY() ? ground : Blocks.AIR;
+            var block = p.getY() < pos.getY() ? ground : Blocks.AIR;
             level.setBlock(p, block.defaultBlockState(), 2);
         }
         check(SpawnPlacements.isSpawnPositionOk(type, level, pos), "placement " + type);

@@ -1,0 +1,19 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:shulking",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 1,
+  "per_level": 50,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#masterforge:modifier_materials/shulking/popped_chorus_fruit"
+      ],
+      "points": 1
+    }
+  ]
+}

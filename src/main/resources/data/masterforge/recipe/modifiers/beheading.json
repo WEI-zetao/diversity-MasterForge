@@ -1,0 +1,20 @@
+{
+  "type": "masterforge:modifier",
+  "result": "masterforge:beheading",
+  "targets": [
+    "#masterforge:modifiable/tools"
+  ],
+  "max_level": 10,
+  "per_level": 1,
+  "slot": "upgrade",
+  "once": false,
+  "variants": [
+    {
+      "inputs": [
+        "#c:ender_pearls",
+        "#c:obsidians/normal"
+      ],
+      "points": 1
+    }
+  ]
+}
